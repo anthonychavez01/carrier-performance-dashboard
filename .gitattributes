@@ -1,0 +1,4 @@
+# Language stats on GitHub: the bundled chart libraries are third-party
+# code, not part of this project, so they are left out of the language bar.
+static/chart.umd.min.js    linguist-vendored
+static/vis-network.min.js  linguist-vendored
