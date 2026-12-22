@@ -1,0 +1,64 @@
+{# The headline tiles. Owner: frontend & charts.
+   Which ones appear depends on the Mode filter - the flags come from
+   dashboard.html - and on whether the figure exists at all. A tile reading
+   0.0 teaches nobody anything: filter to a shipping line and the air weight
+   is zero because the question does not apply, not because business was bad.
+   So a volume tile with nothing in it is left out, and the column count
+   follows, so two tiles fill the row as neatly as five do.
+
+   Subjobs and Carriers always stay: a filter that matches nothing still has
+   an honest answer, and it is zero. #}
+{% set k = data.kpi %}
+{% set tile_teu = show_teu and k.teu %}
+{% set tile_air = show_air and k.air_kg %}
+{% set lead_teu = data.carrier_teu[0] if data.carrier_teu and k.teu else none %}
+{% set lead_air = data.carrier_air[0] if data.carrier_air and k.air_kg else none %}
+{# Concentration, on whichever measure the current filter leaves standing.
+   Clearance jobs carry neither, so there the tile never appears. #}
+{% set tile_share = not clearance_mode and (lead_teu or lead_air) %}
+{# Clearance is paperwork filed by the branch, not cargo handed to a carrier.
+   The carrier named on a clearance job is incidental, so counting carriers
+   under a clearance filter answers a question nobody is asking. #}
+{% set tile_carriers = not clearance_mode %}
+{# In its place, the one split that does matter for clearance: how much of
+   the paperwork is inbound. Taken from the same totals as the matrix below,
+   so the two can never disagree. #}
+{% set cl_total = data.clearance_years.table.total if clearance_mode else none %}
+{% set tile_split = cl_total and cl_total['total'] %}
+{% set tile_count = 1 + (1 if tile_carriers else 0) + (1 if tile_split else 0)
+                      + (1 if tile_teu else 0) + (1 if tile_air else 0)
+                      + (1 if tile_share else 0) %}
+<section class="kpis" style="--tiles:{{ tile_count }}">
+  <div class="kpi"><div class="n">{{ '{:,}'.format(k.shipments) }}</div>
+    <div class="l">Subjobs</div><div class="d">Excl. service &amp; warehouse</div></div>
+  {% if tile_teu %}
+  <div class="kpi"><div class="n">{{ '{:,.0f}'.format(k.teu) }}</div>
+    <div class="l">TEU</div><div class="d">Containerised volume</div></div>
+  {% endif %}
+  {% if tile_carriers %}
+  <div class="kpi"><div class="n">{{ k.carriers }}</div>
+    <div class="l">Carriers</div><div class="d">Named on the job</div></div>
+  {% endif %}
+  {% if tile_split %}
+  <div class="kpi"><div class="n">{{ '{:.1f}%'.format(100 * cl_total['import'] / cl_total['total']) }}</div>
+    <div class="l">Import share</div>
+    <div class="d">{{ '{:,}'.format(cl_total['import']) }} in &middot; {{ '{:,}'.format(cl_total['export']) }} out</div></div>
+  {% endif %}
+  {% if tile_air %}
+  {# Kilograms lead because that is what the export records and what anyone
+     reconciling will search for; tonnes follow because a quarter of a
+     million kilograms means nothing at a glance. #}
+  <div class="kpi"><div class="n">{{ '{:,.0f}'.format(k.air_kg) }}<span class="u">kg</span></div>
+    <div class="l">Air weight</div>
+    <div class="d">{{ '{:,.1f}'.format(k.air_kg / 1000) }} tonnes &middot; gross, air freight</div></div>
+  {% endif %}
+  {% if tile_share %}
+    {% if lead_teu %}
+    <div class="kpi"><div class="n">{{ '{:.1f}%'.format(100 * lead_teu.teu / k.teu) }}</div>
+      <div class="l">Top carrier share</div><div class="d">{{ lead_teu.label|title }} &middot; of TEU</div></div>
+    {% else %}
+    <div class="kpi"><div class="n">{{ '{:.1f}%'.format(100 * lead_air.kg / k.air_kg) }}</div>
+      <div class="l">Top airline share</div><div class="d">{{ lead_air.label|title }} &middot; of gross weight</div></div>
+    {% endif %}
+  {% endif %}
+</section>

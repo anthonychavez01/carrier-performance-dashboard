@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Carrier Performance{% endblock %} — Acme Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='img/favicon.svg') }}">
+</head>
+<body>
+{# Page shell: head, header bar, footer. Owner: frontend & charts. #}
+
+<header>
+  {# Acme Logistics is a fictional company: this is a demo build. #}
+  <span class="logo">Acme Logistics</span>
+  <span class="vrule" aria-hidden="true"></span>
+  <h1>{% block header_title %}Carrier Performance{% endblock %}</h1>
+  <span class="sub">{% block header_sub %}SUBJOB{% endblock %}</span>
+  <span class="spacer"></span>
+  {% block header_right %}
+  {% if span %}<span class="sub">{{ span.a }} &rarr; {{ span.b }}</span>{% endif %}
+  {% endblock %}
+  {# Who is signed in, and the two things they can do about it. Rendered from
+     current_user, which every page is given (AUTH_API.md section 2) - absent
+     on a public page, so the whole block simply does not appear. #}
+  {% if current_user %}
+  <div class="who">
+    <span class="name" title="{{ current_user.email }}">{{ current_user.name }}</span>
+    {% if current_user.role == 'admin' %}<a href="/admin/users">Admin</a>{% endif %}
+    <a href="/change-password">Password</a>
+    <button type="button" class="link" data-logout>Log out</button>
+  </div>
+  {% endif %}
+</header>
+
+<div class="wrap">
+
+{% block content %}{% endblock %}
+
+<footer>
+  {% block footer %}
+  Source: SUBJOB export, loaded by <code>load_data.py</code>. Figures are read
+  straight from the export with no estimation.
+  {% endblock %}
+</footer>
+</div>
+
+{# Before every page script: network.js fetches /api/lanes through its
+   helper, and the header's Log out button is wired by it. #}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

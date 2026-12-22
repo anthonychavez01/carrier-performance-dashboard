@@ -1,0 +1,66 @@
+{# GET /change-password - AUTH_API.md section 2. Owner: frontend & charts.
+   Two ways in: forced after signing in with a temporary password, or chosen
+   from the header. `must_change_password` on current_user tells them apart,
+   and a forced visit says why rather than looking like a page the user
+   landed on by accident. #}
+{% extends 'auth/base_auth.html' %}
+
+{% block title %}Change password{% endblock %}
+{% block heading %}Change your password{% endblock %}
+
+{% block lede %}
+  {% if current_user and current_user.must_change_password %}
+  <p class="lede">You signed in with a temporary password. Choose your own to
+    carry on.</p>
+  {% else %}
+  <p class="lede">Changing it signs you out everywhere else.</p>
+  {% endif %}
+{% endblock %}
+
+{% block form %}
+{# data-email lets the form catch "password is the email" before the round
+   trip; the server checks it too. #}
+<form data-auth="change" novalidate
+      data-email="{{ current_user.email if current_user else '' }}">
+  <div class="banner" data-banner hidden role="alert"></div>
+
+  <div class="field" data-field="current_password">
+    <label for="current_password">
+      {{ 'Temporary password' if current_user and current_user.must_change_password
+         else 'Current password' }}</label>
+    <div class="withbutton">
+      <input id="current_password" name="current_password" type="password"
+             autocomplete="current-password" required autofocus>
+      <button type="button" class="link peek" data-peek="current_password"
+              aria-pressed="false">Show</button>
+    </div>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+
+  <div class="field" data-field="new_password">
+    <label for="new_password">New password</label>
+    <div class="withbutton">
+      <input id="new_password" name="new_password" type="password"
+             autocomplete="new-password" required>
+      <button type="button" class="link peek" data-peek="new_password"
+              aria-pressed="false">Show</button>
+    </div>
+    {# Filled and ticked off live by auth.js - the four classes are too many
+       to learn one rejection at a time. #}
+    <ul class="strength" data-strength="new_password"></ul>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+
+  <button type="submit" class="primary">Change password</button>
+</form>
+{% endblock %}
+
+{% block below %}
+  {# No way back while the account is held on this page: the dashboard would
+     only bounce straight back here with password_change_required. #}
+  {% if not (current_user and current_user.must_change_password) %}
+  <p class="authfoot"><a href="/">Back to the dashboard</a></p>
+  {% else %}
+  <p class="authfoot"><button type="button" class="link" data-logout>Sign out instead</button></p>
+  {% endif %}
+{% endblock %}

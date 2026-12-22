@@ -1,0 +1,41 @@
+{# Shell for the signed-out pages: login, forgot password, change password.
+   Owner: frontend & charts.
+
+   Not base.html. That header carries the dashboard's title, its date span and
+   the signed-in menu, none of which mean anything to somebody who is not
+   signed in yet - and the one page that IS signed in here, change-password,
+   is reached when the only thing the account may do is change its password.
+   So the brand bar and nothing else, over a single card. #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sign in{% endblock %} — Acme Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='img/favicon.svg') }}">
+</head>
+<body class="authpage">
+
+<header>
+  <span class="logo">Acme Logistics</span>
+  <span class="vrule" aria-hidden="true"></span>
+  <h1>Carrier Performance</h1>
+</header>
+
+<main class="authwrap">
+  <div class="authcard">
+    <h2>{% block heading %}{% endblock %}</h2>
+    {% block lede %}{% endblock %}
+    {% block form %}{% endblock %}
+  </div>
+  {% block below %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

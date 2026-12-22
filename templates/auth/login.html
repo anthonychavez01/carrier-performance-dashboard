@@ -1,0 +1,39 @@
+{# GET /login - AUTH_API.md section 2. Owner: frontend & charts.
+   Posts to /api/auth/login through the helper in static/js/auth.js; the form
+   has no action, because a plain submit would put the password in the URL. #}
+{% extends 'auth/base_auth.html' %}
+
+{% block title %}Sign in{% endblock %}
+{% block heading %}Sign in{% endblock %}
+
+{% block form %}
+<form data-auth="login" novalidate>
+  {# Filled by auth.js from error.message; the server's sentence is shown as
+     it is, and only error.code is branched on. #}
+  <div class="banner" data-banner hidden role="alert"></div>
+
+  <div class="field" data-field="email">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username"
+           autocapitalize="off" spellcheck="false" required autofocus>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+
+  <div class="field" data-field="password">
+    <label for="password">Password</label>
+    <div class="withbutton">
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+      <button type="button" class="link peek" data-peek="password"
+              aria-pressed="false">Show</button>
+    </div>
+    <p class="msg" aria-live="polite"></p>
+  </div>
+
+  <button type="submit" class="primary">Sign in</button>
+</form>
+{% endblock %}
+
+{% block below %}
+<p class="authfoot"><a href="/forgot-password">Forgotten your password?</a></p>
+{% endblock %}

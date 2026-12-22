@@ -1,0 +1,47 @@
+{# Carrier comparison: table + monthly trend. Shown only with 2+ carriers. Owner: frontend & charts. #}
+  {% if data.compare %}{% set cmp = data.compare %}{% set best = cmp.best %}
+  <div class="card full">
+    <h2>Carrier comparison</h2>
+    <div class="tablewrap">
+    <table class="cmp">
+      {# TEU for shipping lines, gross weight for airlines: a column of
+         zeroes compares nothing. A mixed pick gets both columns. #}
+      <thead><tr><th>Carrier</th><th>Subjobs</th>
+        {% if cmp_sea %}<th>TEU</th>{% endif %}
+        {% if cmp_air %}<th>Gross weight (kg)</th>{% endif %}
+        <th>Export share</th><th>Main mode</th><th>Top lane</th></tr></thead>
+      <tbody>
+      {% for r in cmp.rows %}
+        <tr>
+          <td class="name"><span class="dot" style="background:var(--k{{ r.slot }})"></span>{{ r.carrier }}</td>
+          <td class="{{ 'best' if r.shipments == best.shipments }}">{{ '{:,}'.format(r.shipments) }}</td>
+          {% if cmp_sea %}<td class="{{ 'best' if r.teu == best.teu }}">{{ '{:,.0f}'.format(r.teu) }}</td>{% endif %}
+          {% if cmp_air %}<td class="{{ 'best' if r.air_kg == best.air_kg }}">{{ '{:,.0f}'.format(r.air_kg) }}
+            <span class="muted">({{ '{:,.1f}'.format(r.air_kg / 1000) }} t)</span></td>{% endif %}
+          <td>{{ '{:.0f}%'.format(r.export_pct) if r.export_pct is not none else '—' }}</td>
+          <td>{% if r.top_mode %}{{ r.top_mode }} <span class="muted">{{ '{:.0f}%'.format(r.top_mode_pct) }}</span>{% else %}&mdash;{% endif %}</td>
+          <td class="lane" title="{{ r.top_lane or '' }}{{ ' (%d subjobs)' % r.top_lane_n if r.top_lane }}">{{ r.top_lane or '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card full">
+    <div class="cardhead">
+      <div>
+        <h2>Monthly trend by carrier<span class="info" tabindex="0" role="note"
+          title="The last point covers only part of its month - data runs to {{ span.b }}.">i</span></h2>
+      </div>
+      {# Same rule as the table: offer the measure these carriers are actually
+         moved by. data-fmt tells compare.js how to print it. #}
+      <div class="seg" role="group" aria-label="Measure">
+        <button type="button" data-measure="shipments" aria-pressed="true">Subjobs</button>
+        {% if cmp_sea %}<button type="button" data-measure="teu" data-fmt="count" aria-pressed="false">TEU</button>{% endif %}
+        {% if cmp_air %}<button type="button" data-measure="air_kg" data-fmt="kg" aria-pressed="false">Gross weight</button>{% endif %}
+      </div>
+    </div>
+    <div class="chartbox" style="height:300px"><canvas id="compareChart"></canvas></div>
+  </div>
+  {% endif %}

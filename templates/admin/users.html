@@ -1,0 +1,151 @@
+{# GET /admin/users - AUTH_API.md section 2. Owner: frontend & charts.
+   The table body, the dialogs' contents and every message are filled by
+   static/js/admin.js from /api/admin/users; nothing about the users is
+   rendered server-side, so one endpoint is the only source of truth. #}
+{% extends 'base.html' %}
+
+{% block title %}Users{% endblock %}
+{% block header_title %}Users{% endblock %}
+{% block header_sub %}ADMIN{% endblock %}
+{% block header_right %}<a class="sub back" href="/">Dashboard</a>{% endblock %}
+
+{% block footer %}
+  Accounts for the Carrier Performance dashboard. A new user is given a
+  temporary password here and must change it the first time they sign in.
+{% endblock %}
+
+{% block content %}
+<section class="grid">
+  <div class="card full">
+    <div class="cardhead">
+      <div>
+        <h2>Accounts<span class="info" tabindex="0" role="note"
+          title="Everyone who can sign in. Locked means five wrong passwords in a row, which clears itself after 15 minutes or when you unlock it here.">i</span></h2>
+      </div>
+      <div class="netctl">
+        <input type="search" id="userSearch" class="usersearch"
+               placeholder="Search name or email" aria-label="Search users">
+        <button type="button" class="primary" id="addUser">Add user</button>
+      </div>
+    </div>
+
+    <div class="banner" data-banner hidden role="alert"></div>
+
+    <div class="tablewrap">
+      <table class="matrix users">
+        <thead><tr>
+          <th scope="col">Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last sign-in</th>
+          <th scope="col" class="edge">Actions</th>
+        </tr></thead>
+        {# data-me is the signed-in admin: the three actions the server
+           refuses on yourself (409 cannot_modify_self) are not offered. #}
+        <tbody id="userRows" data-me="{{ current_user.id if current_user else '' }}">
+          <tr class="loading"><td colspan="6">Loading accounts…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" id="userCount"></p>
+  </div>
+</section>
+
+{# One dialog, two jobs: adding a user and editing one. The fields that do
+   not apply to the job in hand are hidden rather than duplicated into a
+   second dialog that would then drift out of step with this one. #}
+<dialog id="userDialog" class="sheet">
+  <form id="userForm" novalidate>
+    <h2 id="userDialogTitle">Add user</h2>
+    <div class="banner" data-banner hidden role="alert"></div>
+
+    <div class="field" data-field="name">
+      <label for="u_name">Name</label>
+      <input id="u_name" name="name" type="text" maxlength="100" required>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="email" data-only="create">
+      <label for="u_email">Email</label>
+      <input id="u_email" name="email" type="email" autocapitalize="off"
+             spellcheck="false" maxlength="254" required>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="role">
+      <label for="u_role">Role</label>
+      <select id="u_role" name="role">
+        <option value="user">User — sees the dashboard</option>
+        <option value="admin">Admin — also manages accounts</option>
+      </select>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="temp_password" data-only="create">
+      <label for="u_temp">Temporary password</label>
+      <div class="withbutton">
+        <input id="u_temp" name="temp_password" type="text"
+               autocomplete="off" spellcheck="false" required>
+        <button type="button" class="link" id="genPassword">Generate</button>
+      </div>
+      <p class="hint">Nothing is emailed — give this to the user yourself,
+        and they will be asked to change it.</p>
+      <ul class="strength" data-strength="temp_password"></ul>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field check" data-field="is_active" data-only="edit">
+      <label><input id="u_active" name="is_active" type="checkbox">
+        <span>Active — can sign in</span></label>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="sheetfoot">
+      <button type="button" class="link" data-close>Cancel</button>
+      <button type="submit" class="primary" id="userSave">Add user</button>
+    </div>
+  </form>
+</dialog>
+
+{# Reset password, and the two destructive actions, each asking once. #}
+<dialog id="resetDialog" class="sheet">
+  <form id="resetForm" novalidate>
+    <h2>Reset password</h2>
+    <p class="lede">A new temporary password for <b data-who></b>. They will be
+      signed out everywhere, unlocked, and asked to change it at the next
+      sign-in.</p>
+    <div class="banner" data-banner hidden role="alert"></div>
+    <div class="field" data-field="temp_password">
+      <label for="r_temp">Temporary password</label>
+      <div class="withbutton">
+        <input id="r_temp" name="temp_password" type="text"
+               autocomplete="off" spellcheck="false" required>
+        <button type="button" class="link" id="genReset">Generate</button>
+      </div>
+      <ul class="strength" data-strength="temp_password"></ul>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+    <div class="sheetfoot">
+      <button type="button" class="link" data-close>Cancel</button>
+      <button type="submit" class="primary">Reset password</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" class="sheet">
+  <form id="confirmForm" novalidate>
+    <h2 data-title>Are you sure?</h2>
+    <p class="lede" data-body></p>
+    <div class="banner" data-banner hidden role="alert"></div>
+    <div class="sheetfoot">
+      <button type="button" class="link" data-close>Cancel</button>
+      <button type="submit" class="primary danger" data-go>Delete</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

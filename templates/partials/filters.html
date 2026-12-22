@@ -1,0 +1,173 @@
+{# Filter bar, the pickers and the chips under it. Owner: frontend & charts.
+
+   Carriers come in two pickers - shipping lines and airlines - because they
+   are different businesses and nobody scrolling 440 names wants both at once.
+   Both submit the same `carrier` parameter, so the backend is unchanged; the
+   Mode filter decides which one is on the page (show_sea_picker /
+   show_air_picker, set in dashboard.html).
+
+   A carrier can stay selected while the picker that lists it is hidden - pick
+   a shipping line, then switch to Air. Those are re-emitted as hidden inputs
+   below, so Apply never silently drops a filter the chips are still showing. #}
+{% set covered = (options.carriers_sea if show_sea_picker else [])
+                 + (options.carriers_air if show_air_picker else []) %}
+<form class="filters" method="get">
+  <label>From<input type="date" name="from" value="{{ args.get('from','') }}"></label>
+  <label>To<input type="date" name="to" value="{{ args.get('to','') }}"></label>
+
+  <div class="field">Year
+    <details class="multi narrow" data-name="year">
+      <summary>{% if not selected_years %}All years{% elif selected_years|length == 1 %}{{ selected_years[0] }}{% else %}{{ selected_years|length }} years{% endif %}</summary>
+      <div class="panel">
+        <div class="hint">Narrows every figure on the page, on top of From / To.</div>
+        <ul>
+          {% for y in options.years %}
+          <li><label><input type="checkbox" name="year" value="{{ y }}"
+            {{ 'checked' if y in selected_years }}><span>{{ y }}{% if loop.last %} <em class="part">part year</em>{% endif %}</span></label></li>
+          {% endfor %}
+        </ul>
+        <div class="foot">
+          <button type="button" class="link" data-clear>Clear selection</button>
+          <button type="submit">Apply</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  {# Branch office, one at a time. What is submitted is the LOCATION NAME
+     exactly as the export writes it; only the text on screen is cut down to
+     the branch, because every name starts with the same company.
+     Branches that booked nothing in the latest year are not offered
+     (metrics._locations) - their jobs still count in every total, and one
+     named by hand in the URL is listed below the rest, marked closed, so the
+     filter can be seen and undone rather than silently applying. #}
+  <div class="field">Location
+    <details class="multi narrow" data-name="location"
+             data-one="location" data-many="locations">
+      <summary>{% if not selected_locations %}All locations{% elif selected_locations|length == 1 %}{{ location_label(selected_locations[0]) }}{% else %}{{ selected_locations|length }} locations{% endif %}</summary>
+      <div class="panel">
+        <div class="hint">The branch that booked the job. One at a time.</div>
+        <ul>
+          <li class="sel-end"><label><input type="radio" name="location" value=""
+            data-label="All locations"
+            {{ 'checked' if not selected_locations }}><span>All locations</span></label></li>
+          {% for l in options.locations %}
+          <li><label><input type="radio" name="location" value="{{ l }}"
+            data-label="{{ location_label(l) }}"
+            {{ 'checked' if l in selected_locations }}><span>{{ location_label(l) }}</span></label></li>
+          {% endfor %}
+          {# Applied but not offered - a closed branch reached from a saved
+             link. Listed last so the filter is visible and can be switched off. #}
+          {% for l in selected_locations if l not in options.locations %}
+          <li><label><input type="radio" name="location" value="{{ l }}"
+            data-label="{{ location_label(l) }}" checked><span>{{ location_label(l) }}
+            <em class="part">closed</em></span></label></li>
+          {% endfor %}
+        </ul>
+        <div class="foot">
+          <button type="button" class="link" data-clear>Clear selection</button>
+          <button type="submit">Apply</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  {% if show_sea_picker %}
+  {% set picked_sea = selected | select('in', options.carriers_sea) | list %}
+  <div class="field">Carrier
+    <details class="multi" data-name="carrier" data-max="{{ max_compare }}"
+             data-one="carrier" data-many="carriers">
+      <summary>{% if not picked_sea %}All carriers{% elif picked_sea|length == 1 %}{{ picked_sea[0] }}{% else %}{{ picked_sea|length }} carriers{% endif %}</summary>
+      <div class="panel">
+        <input type="search" placeholder="Search {{ options.carriers_sea|length }} shipping lines" aria-label="Search shipping lines">
+        <div class="hint">Pick up to {{ max_compare }} to compare them side by side.</div>
+        <ul>
+          {# picked carriers first, in pick order, then the rest A-Z #}
+          {% for c in picked_sea %}
+          <li{{ ' class=sel-end' if loop.last }}><label><input type="checkbox" name="carrier" value="{{ c }}" checked><span>{{ c }}</span></label></li>
+          {% endfor %}
+          {% for c in options.carriers_sea if c not in picked_sea %}
+          <li><label><input type="checkbox" name="carrier" value="{{ c }}"><span>{{ c }}</span></label></li>
+          {% endfor %}
+        </ul>
+        <div class="empty" hidden>No shipping line matches.</div>
+        <div class="foot">
+          <button type="button" class="link" data-clear>Clear selection</button>
+          <button type="submit">Apply</button>
+        </div>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+
+  {% if show_air_picker %}
+  {% set picked_air = selected | select('in', options.carriers_air) | list %}
+  <div class="field">Airline
+    <details class="multi" data-name="carrier" data-max="{{ max_compare }}"
+             data-one="airline" data-many="airlines">
+      <summary>{% if not picked_air %}All airlines{% elif picked_air|length == 1 %}{{ picked_air[0] }}{% else %}{{ picked_air|length }} airlines{% endif %}</summary>
+      <div class="panel">
+        <input type="search" placeholder="Search {{ options.carriers_air|length }} airlines" aria-label="Search airlines">
+        <div class="hint">Pick up to {{ max_compare }} to compare them side by side.</div>
+        <ul>
+          {% for c in picked_air %}
+          <li{{ ' class=sel-end' if loop.last }}><label><input type="checkbox" name="carrier" value="{{ c }}" checked><span>{{ c }}</span></label></li>
+          {% endfor %}
+          {% for c in options.carriers_air if c not in picked_air %}
+          <li><label><input type="checkbox" name="carrier" value="{{ c }}"><span>{{ c }}</span></label></li>
+          {% endfor %}
+        </ul>
+        <div class="empty" hidden>No airline matches.</div>
+        <div class="foot">
+          <button type="button" class="link" data-clear>Clear selection</button>
+          <button type="submit">Apply</button>
+        </div>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+
+  {# Selected, but listed by neither picker on this page. The picker script
+     folds these back into its pick order; without the script they still
+     submit on their own. #}
+  {% for c in selected if c not in covered %}
+  <input type="hidden" name="carrier" value="{{ c }}" data-orphan>
+  {% endfor %}
+
+  <label>Trade<select name="trade"><option value="">All</option>
+    {% for t in options.trades %}<option {{ 'selected' if args.get('trade')==t }}>{{ t }}</option>{% endfor %}
+  </select></label>
+  {# The value sent must stay exactly as the backend lists it; only the text
+     the user reads is tidied. #}
+  {% set mode_text = {'AIR CLEARANCE': 'Air clearance', 'SEA CLEARANCE': 'Sea clearance',
+                      'AIR': 'Air', 'SEA': 'Sea', 'TRANSPORT': 'Transport'} %}
+  <label>Mode<select name="mode"><option value="">All</option>
+    {% for m in options.modes %}<option value="{{ m }}" {{ 'selected' if args.get('mode')==m }}>{{ mode_text.get(m, m|title) }}</option>{% endfor %}
+  </select></label>
+  <button type="submit">Apply</button>
+  <a class="clear" href="/">Reset</a>
+</form>
+
+{% if selected or selected_years or selected_locations %}
+<div class="chips">
+  {% if selected_locations %}
+  <span class="lead">Location</span>
+  {% for l in selected_locations %}
+  <a class="chip" href="{{ url_without_location(l) }}" title="Remove {{ location_label(l) }}">{{ location_label(l) }}<b aria-hidden="true">&times;</b></a>
+  {% endfor %}
+  {% endif %}
+  {% if selected_years %}
+  <span class="lead">{{ 'Years' if selected_years|length > 1 else 'Year' }}</span>
+  {% for y in selected_years %}
+  <a class="chip" href="{{ url_without_year(y) }}" title="Remove {{ y }}">{{ y }}<b aria-hidden="true">&times;</b></a>
+  {% endfor %}
+  {% endif %}
+  {% if selected %}
+  <span class="lead">{{ 'Comparing' if selected|length > 1 else 'Carrier' }}</span>
+  {% for c in selected %}
+  <a class="chip" href="{{ url_without_carrier(c) }}" title="Remove {{ c }}">
+    {% if selected|length > 1 %}<span class="dot" style="background:var(--k{{ loop.index }})"></span>{% endif %}{{ c }}<b aria-hidden="true">&times;</b></a>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endif %}

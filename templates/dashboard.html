@@ -1,0 +1,139 @@
+{# The dashboard page, assembled from partials/. Owner: frontend & charts.
+   Data arrives as `data` (and a few helpers) - every field is listed in CONTRACT.md. #}
+{% extends 'base.html' %}
+
+{% block content %}
+{# ---------------------------------------------------------------------
+   Which panels belong on the page, decided once from the Mode filter and
+   passed down to every partial. The rule is simply what the measure is
+   made of: TEU is counted on sea freight, gross weight on air, and
+   clearance jobs carry neither.
+
+     mode            TEU side   air side   clearance   trade   mode donut
+     (all)              y          y          .          y         y
+     SEA                y          .          .          y         .
+     AIR                .          y          .          y         .
+     TRANSPORT          .          .          table      y         .
+     AIR/SEA CLEARANCE  .          .          pie        .         .
+
+   "TEU side" is the TEU tile, Top carriers by TEU, both port charts and
+   the port network; "air side" is the Air weight tile and Top airlines.
+
+   Clearance shows only where it is the thing being looked at. With no
+   filter the page is about cargo moved and clearance jobs move none, so
+   the breakdown is a footnote occupying a whole card; it is kept for
+   TRANSPORT (as a table) and for the two clearance modes (as a pie).
+   --------------------------------------------------------------------- #}
+{% set mode_now = args.get('mode') or '' %}
+{% set clearance_mode = mode_now in ('AIR CLEARANCE', 'SEA CLEARANCE') %}
+{# Which side the picked carriers sit on. Comparing two shipping lines, the
+   air panels would every one of them read "no weight under these filters" -
+   an empty card is worse than no card, so the side with nothing to say is
+   dropped outright and the row closes up behind it. #}
+{% set cmp_sea = selected | select('in', options.carriers_sea) | list | length > 0 %}
+{% set cmp_air = selected | select('in', options.carriers_air) | list | length > 0 %}
+{% set side_sea = cmp_sea or not selected %}
+{% set side_air = cmp_air or not selected %}
+{% set show_teu = mode_now in ('', 'SEA') and side_sea %}
+{% set show_air = mode_now in ('', 'AIR') and side_air %}
+{# Clearance is a panel about clearance jobs, so it belongs only to the two
+   clearance modes. Under TRANSPORT it was a table of four codes that the
+   filter had already emptied. #}
+{% set show_clearance = clearance_mode %}
+{# Export vs import is a split every mode has, air included. Only the two
+   clearance modes drop it: there the segment codes already carry the
+   direction, so the donut would only repeat the pie sitting beside it. #}
+{% set show_trade = not clearance_mode %}
+{% set show_modechart = mode_now == '' %}
+{# Which carrier picker the filter bar offers. Both feed the same `carrier`
+   parameter; the Mode filter just decides which side's names are worth
+   scrolling. TRANSPORT and no filter keep both. #}
+{% set show_sea_picker = mode_now not in ('AIR', 'AIR CLEARANCE') %}
+{% set show_air_picker = mode_now not in ('SEA', 'SEA CLEARANCE') %}
+{# Year-by-year comparison. It needs at least two years - with one it is the
+   top-carriers chart again wearing a legend - and it is held back until
+   something has been filtered. The unfiltered page is the overview, and two
+   more full-width charts there only push the rest of it below the fold; the
+   year split is something you go looking for. #}
+{% set any_filter = args.get('from') or args.get('to') or args.get('trade')
+                    or mode_now or selected or selected_years
+                    or selected_locations %}
+{% set multi_year = data.by_year.years|length > 1 %}
+{% set show_sea_year = show_teu and multi_year and any_filter %}
+{% set show_air_year = show_air and multi_year and any_filter %}
+{# Import against export is NOT held back the way the per-carrier year charts
+   are. Those are ten carriers deep and belong to a filtered view; this is
+   two bars a year and answers the first question anyone asks of the
+   overview - which way is the volume going.
+
+   Full width, always. Side by side they fit, but the air figures are six
+   digits of kilograms and the bars within a year sit shoulder to shoulder:
+   at half width two six-digit "kg" labels overlap each other. A whole
+   row buys the space to keep the labels in the unit that was asked for. #}
+{% set show_sea_dir = show_teu and multi_year %}
+{% set show_air_dir = show_air and multi_year %}
+{% set dir_w = 'full' %}
+{# cmp_sea / cmp_air are set above - they decide both which panels appear and
+   which measure the comparison panel offers. A comparison of airlines on TEU
+   is two flat zero lines, and of shipping lines on gross weight the same. #}
+{# How the row packs. The grid is six columns: a big chart takes four with a
+   small one beside it, or all six on its own. Count what is actually on the
+   page and size to fill, or a filter that drops one chart leaves a third of
+   the row stranded - which is what used to happen comparing two airlines,
+   where Mode paired with the airline chart and Trade direction was left
+   alone on a row of its own.
+
+     bigs smalls  layout
+       2    2     wide(4)+small(2), wide(4)+small(2)
+       1    2     full(6), then half(3)+half(3)
+       1    1     wide(4)+small(2)
+       1    0     full(6)
+       0    n     halves
+
+   `paired` is also what decides whether a small card takes the taller chart
+   box: it only needs the extra height when it is standing next to one. #}
+{% set bigs = (1 if show_teu else 0) + (1 if show_air else 0) %}
+{% set smalls = (1 if show_modechart else 0) + (1 if show_trade else 0) %}
+{% set paired = bigs > 0 and smalls > 0 and smalls <= bigs %}
+{% set big_w = 'wide' if paired else 'full' %}
+{# A lone small card with no big chart anywhere (TRANSPORT) takes the whole
+   row rather than leaving half of it blank. #}
+{% set small_w = '' if paired else (' full' if bigs == 0 and smalls == 1 else ' half') %}
+{% set side_cards = paired %}
+{% include 'partials/filters.html' %}
+
+{% include 'partials/kpis.html' %}
+
+<section class="grid">
+
+{% include 'partials/compare.html' %}
+
+{% include 'partials/charts.html' %}
+
+{% include 'partials/network.html' %}
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+{# The figures for the charts, as JSON. Scripts read this instead of
+   having template tags inside them. #}
+<script id="dashboard-data" type="application/json">{{ data|tojson }}</script>
+{# {carrier name: logo URL} for the carriers in the TEU chart that have a file
+   in static/img/carriers/. Built by view_helpers.carrier_logos(). #}
+{# The year-by-year charts put the same carriers on the same kind of axis, so
+   their names have to be in here too or those rows lose their logos. #}
+<script id="carrier-logos" type="application/json">{{ carrier_logos(
+     data.carrier_teu + data.carrier_air
+     + data.by_year.sea.carriers + data.by_year.air.carriers)|tojson }}</script>
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+<script src="{{ url_for('static', filename='js/carrier-chart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/carrier-picker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"
+        data-chartjs="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+{# Port network: its own library and its own data (/api/lanes), so it can
+   change trade or port without reloading the page. #}
+<script src="{{ url_for('static', filename='vis-network.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/network.js') }}"
+        data-api="{{ url_for('api_lanes') }}"></script>
+{% endblock %}

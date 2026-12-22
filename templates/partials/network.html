@@ -1,0 +1,75 @@
+{# Port network graph. Drawn by static/js/network.js from /api/lanes. Owner: frontend & charts. #}
+{# Lanes are weighted by TEU, so the graph belongs with the rest of the TEU
+   side: on for All and SEA, off for AIR, TRANSPORT and the clearance modes. #}
+{% if show_teu %}
+  <div class="card full" id="networkCard">
+    <div class="cardhead">
+      <div>
+        <h2>Port network</h2>
+      </div>
+      {# Source and destination rather than POL and POD, because which of the
+         two is the Indian end swaps with the trade: an export leaves from a
+         loading port, an import arrives at a discharge port. The script
+         writes the right name under each heading when the trade changes, so
+         the label always says which column is being picked. #}
+      <div class="netctl">
+        <div class="seg" role="group" aria-label="Trade">
+          <button type="button" data-trade="EXPORT" aria-pressed="true">Export</button>
+          <button type="button" data-trade="IMPORT" aria-pressed="false">Import</button>
+        </div>
+
+        <div class="netport">Source &middot; <span id="netSrcLabel">loading port</span>
+          <details class="multi" id="netSrcBox">
+            <summary id="netSrcSummary">Top 20 lanes</summary>
+            <div class="panel">
+              <input type="search" placeholder="Search ports" aria-label="Search source ports">
+              <div class="hint">One at a time. Picking another keeps the first
+                on the graph, so two can be read side by side.</div>
+              <ul></ul>
+              <div class="empty" hidden>No port matches.</div>
+              <div class="foot">
+                <button type="button" class="link" data-clear>Clear all</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="netport">Destination &middot; <span id="netDestLabel">discharge port</span>
+          <details class="multi" id="netDestBox">
+            <summary id="netDestSummary">Pick a source first</summary>
+            <div class="panel">
+              <input type="search" placeholder="Search ports" aria-label="Search destination ports">
+              <div class="hint">Narrows the source picked last. With none
+                ticked that source shows its busiest lanes.</div>
+              <ul></ul>
+              <div class="empty" hidden>No port matches.</div>
+              <div class="foot">
+                <button type="button" class="link" data-clear>Clear selection</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <button type="button" class="netreset" id="netReset">Reset view</button>
+      </div>
+    </div>
+
+    {# One chip per source on the graph, in pick order, each in the colour its
+       lanes are drawn in and each removable. #}
+    <div class="chips netsources" id="netSources" hidden></div>
+
+    <div class="netlegend">
+      <span><span class="dot" style="background:var(--net-india)"></span>Indian port</span>
+      <span><span class="dot" style="background:var(--net-abroad)"></span>Overseas port</span>
+      <span class="muted">Node size = TEU through the port &middot; number on arrow = TEU on the lane</span>
+      <span class="muted">Click a port to focus &middot; double-click to add its next lanes &middot; drag to move &middot;
+        Ctrl&nbsp;+&nbsp;scroll or pinch to zoom</span>
+    </div>
+
+    <div class="netwrap">
+      <div id="portNetwork" class="netbox" role="img"
+           aria-label="Network of ports joined by shipping lanes, sized by TEU"></div>
+      <div class="netstatus" id="netStatus" aria-live="polite"></div>
+    </div>
+  </div>
+{% endif %}

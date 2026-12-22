@@ -1,0 +1,31 @@
+{# Recent subjobs table and the "Not shown, and why" card. Owner: frontend & charts. #}
+  <div class="card wide">
+    <h2>Most recent subjobs</h2>
+    <p class="note">Latest ten by job date.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Job</th><th>Date</th><th>Carrier</th><th>Container</th>
+        <th>POL</th><th>POD</th><th>Customer</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in data.recent %}
+        <tr><td>{{ r.job_no }}</td><td>{{ r.job_date or '—' }}</td>
+            <td>{{ r.carrier or '—' }}</td><td>{{ r.container_no or '—' }}</td>
+            <td>{{ r.pol or '—' }}</td><td>{{ r.pod or '—' }}</td>
+            <td>{{ r.customer or '—' }}</td>
+            <td><span class="pill {{ r.status }}">{{ r.status }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Not shown, and why</h2>
+    <p class="note">Tiles a logistics dashboard usually has that this export cannot support.</p>
+    <ul style="font-size:13px;line-height:1.75;color:var(--ink2);margin:0;padding-left:18px">
+      <li><b>On-time arrival</b> — ATA is too sparsely filled in the export</li>
+      <li><b>Transit time</b> — ATD likewise</li>
+      <li><b>Delay reasons</b> — no such column exists</li>
+      <li><b>Container status</b> — status has only Close and Generated</li>
+    </ul>
+  </div>

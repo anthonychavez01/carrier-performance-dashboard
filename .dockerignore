@@ -1,0 +1,11 @@
+.env
+.git
+venv/
+.venv/
+__pycache__/
+*.pyc
+data/
+*.xlsx
+*.db
+*.key
+config.example.py

@@ -1,0 +1,62 @@
+{# GET /forgot-password - AUTH_API.md section 2. Owner: frontend & charts.
+   ONE page, TWO steps, one <form>: step 1 asks for the email and calls
+   /api/auth/forgot, step 2 takes the code and the new password and calls
+   /api/auth/reset. The email is held in a JS variable between the two and
+   never goes in the URL. #}
+{% extends 'auth/base_auth.html' %}
+
+{% block title %}Forgotten password{% endblock %}
+{% block heading %}Forgotten password{% endblock %}
+
+{% block form %}
+<form data-auth="forgot" novalidate>
+  <div class="banner" data-banner hidden role="alert"></div>
+
+  <div data-step="ask">
+    <p class="lede">Enter your work email and we will send a 6-digit code.</p>
+    <div class="field" data-field="email">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username"
+             autocapitalize="off" spellcheck="false" required autofocus>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+    <button type="submit" class="primary">Send code</button>
+  </div>
+
+  <div data-step="reset" hidden>
+    <p class="lede">We sent a code to <b data-sent-to></b>. It is good for 10
+      minutes.</p>
+
+    <div class="field" data-field="otp">
+      <label for="otp">6-digit code</label>
+      <input id="otp" name="otp" type="text" inputmode="numeric" maxlength="6"
+             autocomplete="one-time-code" class="otp" required>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field" data-field="new_password">
+      <label for="new_password">New password</label>
+      <div class="withbutton">
+        <input id="new_password" name="new_password" type="password"
+               autocomplete="new-password" required>
+        <button type="button" class="link peek" data-peek="new_password"
+                aria-pressed="false">Show</button>
+      </div>
+      {# Filled and ticked off live by auth.js - the four classes are too
+         many to learn one rejection at a time. #}
+      <ul class="strength" data-strength="new_password"></ul>
+      <p class="msg" aria-live="polite"></p>
+    </div>
+
+    <button type="submit" class="primary">Set new password</button>
+    <div class="authrow">
+      <button type="button" class="link" data-resend>Resend code</button>
+      <button type="button" class="link" data-back>Use a different email</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block below %}
+<p class="authfoot"><a href="/login">Back to sign in</a></p>
+{% endblock %}

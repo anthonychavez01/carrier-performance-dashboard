@@ -1,0 +1,26 @@
+# --- never commit these -------------------------------------------
+# this machine's settings: paths, credentials (template: .env.example)
+.env
+*.env
+secrets/
+*.key
+
+# data: large, changes daily, and Git keeps every version forever
+data/
+exports/
+*.xlsx
+*.xls
+*.db
+*.sqlite3
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
