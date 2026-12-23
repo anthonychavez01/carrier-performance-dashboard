@@ -268,11 +268,14 @@
       e.preventDefault();
       clearErrors(form);
       if (!valid(form, { email: 'email', password: 'password' })) return;
+      const loader = global.Loader;
+      if (loader) loader.show('Signing in');
       const res = await submitting(form, () => api('/api/auth/login', {
         method: 'POST',
         body: { email: form.email.value.trim(), password: form.password.value },
       }));
       if (res.ok) { location.href = res.redirect || '/'; return; }
+      if (loader) loader.hide();
       showFailure(form, res);
     });
   }
@@ -395,6 +398,7 @@
     document.querySelectorAll('[data-logout]').forEach(button => {
       button.addEventListener('click', async () => {
         button.disabled = true;
+        if (global.Loader) global.Loader.show('Signing out');
         await api('/api/auth/logout', { method: 'POST' });
         // Whatever the server said: the session is over on this screen.
         location.href = '/login';

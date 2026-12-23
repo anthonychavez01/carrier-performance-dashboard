@@ -65,6 +65,18 @@ def compact(v):
     return f'{v:,.0f}'
 
 
+def nice_date(iso):
+    """'2024-01-01' -> '1 Jan 2024', the way dates are written in India.
+    Anything that is not a YYYY-MM-DD date is returned unchanged."""
+    try:
+        y, m, d = (int(p) for p in str(iso)[:10].split('-'))
+        month = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')[m - 1]
+        return f'{d} {month} {y}'
+    except (ValueError, IndexError):
+        return iso
+
+
 def logo_slug(carrier):
     """'ORION CONTAINER LINE (OCL)' -> 'orion-container-line-ocl'."""
     return re.sub(r'[^a-z0-9]+', '-', carrier.lower()).strip('-')
@@ -96,3 +108,4 @@ def register(app):
     app.add_template_global(location_label)
     app.add_template_global(carrier_logos)
     app.add_template_filter(compact)
+    app.add_template_filter(nice_date)

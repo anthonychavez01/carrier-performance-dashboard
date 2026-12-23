@@ -6,7 +6,7 @@ from .clearance import clearance_data
 from .compare import comparison
 from .db import query
 from .filters import selected_carriers, where_clause
-from .segments import CLEARANCE_MODES, MODE_CODES, NON_FREIGHT_CODES, marks
+from .segments import CLEARANCE_MODES, MODE_CODES, NON_FREIGHT_CODES, TRADE_CODES, marks
 from .years import year_breakdown
 
 TOP_N = 6
@@ -54,6 +54,19 @@ def dashboard_data(args):
             FROM subjob WHERE {w} AND {column} <> ''
             GROUP BY label ORDER BY shipments DESC LIMIT {limit}""", p)
 
+    def by_trade():
+        """Subjobs as Export or Import by segment code (TRADE_CODES), the
+        same split the Trade filter uses. Codes in neither list - clearance,
+        transport - are left out."""
+        exp, imp = TRADE_CODES['EXPORT'], TRADE_CODES['IMPORT']
+        return query(f"""
+            SELECT CASE WHEN segment_code IN ({marks(exp)}) THEN 'EXPORT'
+                        WHEN segment_code IN ({marks(imp)}) THEN 'IMPORT' END AS label,
+                   COUNT(*) AS shipments
+            FROM subjob WHERE {w}
+            GROUP BY label HAVING label IS NOT NULL
+            ORDER BY shipments DESC""", list(exp) + list(imp) + p)
+
     def top_teu(column, limit=TOP_N):
         """Busiest ports by TEU."""
         return query(f"""
@@ -68,7 +81,7 @@ def dashboard_data(args):
     return dict(kpi=kpi, by_carrier=by_carrier, carrier_teu=carrier_teu,
                 carrier_air=carrier_air, clearance=clearance,
                 clearance_years=clearance_years,
-                by_mode=top('mode', 4), by_trade=top('trade', 4),
+                by_mode=top('mode', 4), by_trade=by_trade(),
                 by_pol=top_teu('pol'), by_pod=top_teu('pod'),
                 selected=carriers, compare=compare,
                 by_year=year_breakdown(args, w, p))
@@ -118,7 +131,7 @@ def filter_options():
         carriers=carriers,
         carriers_sea=sorted(set(sea) | other),
         carriers_air=air,
-        trades=_distinct('trade', "AND trade <> ''"),
+        trades=list(TRADE_CODES),
         modes=modes + list(CLEARANCE_MODES),
         years=_distinct("strftime('%Y', job_date)", 'AND job_date IS NOT NULL'),
         locations=_locations(),

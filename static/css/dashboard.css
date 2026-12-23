@@ -1,395 +1,682 @@
-/* Dashboard styles. Owner: frontend & charts. */
-/* Colours. The chart slots (--c*, --k*) are a validated categorical palette:
-   in this order every adjacent pair clears the colour-blind (CVD) and
-   normal-vision separation floors on the white card surface. Four of the six
-   sit below 3:1 contrast on white, which is why every chart labels its values
-   rather than relying on colour. */
+/* Carrier Performance - styles for every page. Owner: frontend & charts.
+
+   The look: a sea chart and an air chart laid on one table. White chart
+   paper, a pale shoal-blue shell for the header and filters, blue-black ink.
+   Colour carries meaning, never decoration: sea is chart blue, air is
+   air-chart magenta, transport is buff, and a compared carrier keeps one
+   colour everywhere it appears. Scripts read these tokens at draw time, so
+   a change here reaches the charts too. */
+
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;
+  font-weight:100 900;font-stretch:62% 125%;
+  src:url(../fonts/archivo-latin-wdth-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,
+    U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-display:swap;
+  font-weight:100 900;font-stretch:62% 125%;
+  src:url(../fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,
+    U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,
+    U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Archivo';font-style:italic;font-display:swap;
+  font-weight:100 900;font-stretch:62% 125%;
+  src:url(../fonts/archivo-latin-wdth-italic.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,
+    U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
-  /* primary */
-  --navy:#0F2742; --orange:#F2A600;
+  /* ground */
+  --paper:#ffffff;          /* chart paper: everything you read */
+  --shoal:#e8f0f5;          /* the shell: header, filters */
+  --shoal-2:#d3e2ec;        /* edges and hovers on the shell */
+  --surface:var(--paper);   /* name the scripts read */
 
-  /* secondary - neutrals */
-  --s-slate:#475569; --s-grey:#E5E7EB; --s-grey-l:#F3F4F6;
-  /* secondary - blues */
-  --s-blue-d:#1B4F9C; --s-blue:#1F6FD1; --s-teal:#00A388;
-  /* secondary - oranges */
-  --s-brown:#B4441B; --s-orange:#E0621B; --s-orange-l:#F7B733;
-  /* secondary - yellows */
-  --s-amber:#F2A600; --s-gold:#D99A00; --s-yellow:#FFD95A;
+  /* ink */
+  --ink:#13212c;
+  --ink-2:#3f4e5a;
+  --ink-3:#5e6c77;          /* the lightest text; 4.5:1 on paper and shoal */
+  --ink2:var(--ink-2); --ink3:var(--ink-3);   /* names the scripts read */
 
-  --bg:var(--s-grey-l); --surface:#fff;
-  --ink:#111827; --ink2:#4b5563; --ink3:#7b8494;
-  --rule:var(--s-grey);
+  /* rules */
+  --rule:#d6dee4;           /* panel and table hairlines */
+  --rule-soft:#e9eef1;      /* chart gridlines, row dividers */
+  --rule-strong:#a9b7c2;    /* control borders */
 
-  /* Categorical series, in validated order (see the note at the top).
-     Worst adjacent pair: CVD dE 11.8, normal-vision dE 20.5 - both clear. */
-  --c1:#257DE0; --c2:#F47230; --c3:#00B894;
-  --c4:#F2A600; --c5:#EE7FAC; --c6:#008A17;
-  /* One colour per compared carrier, in pick order. A carrier keeps its
-     colour as others are added. Same order as above. */
-  --k1:#257DE0; --k2:#F47230; --k3:#00B894;
-  --k4:#F2A600; --k5:#EE7FAC; --k6:#008A17;
-  /* Port network: Indian vs overseas ports - series slots 1 and 2. */
-  --net-india:var(--c1); --net-abroad:var(--c2);
+  /* meaning - mid-tones, so colour is everywhere but nothing shouts */
+  --sea:#2f6fa3;   --sea-2:#a6c5df;   --sea-3:#e1ecf6;     /* sea freight */
+  --air:#b4407e;   --air-2:#e3aecb;   --air-3:#f6e5ee;     /* air freight */
+  --land:#5e7d2c;  --land-2:#c4d4a6;  --land-3:#eef3e4;    /* transport */
+  /* the two ends of every lane: the India side is teal, the overseas side
+     amber - Indian and overseas ports, loading and discharge ports, and
+     import (arriving in India) against export (leaving it) */
+  --india:#237a73; --india-2:#a3d2cc;
+  --abroad:#d08a2a; --abroad-2:#efcf9c; --abroad-3:#fbf1e1;
+  --export:var(--abroad); --import:var(--india);
+  --focus:var(--sea);
+  --action:var(--sea); --action-hover:#275d89;
+  --bad:#a83a1c;   --bad-3:#fbeae4;
+  --good:#2d6a4f;
 
-  --display:'Montserrat',system-ui,sans-serif;
-  --body:'IBM Plex Sans',system-ui,sans-serif;
+  /* A compared carrier keeps its colour in the chips, the table, the trend
+     line and its bar. None of them is sea blue or air magenta - those mean
+     a mode, and a shipping line drawn in magenta would read as air. Checked
+     for colour blindness: the closest pair of all six is dE 15.6 under
+     deuteranopia, 19.7 protanopia, 18.7 tritanopia (15 is the floor). */
+  --k1:#0f7b70; --k2:#e0673a; --k3:#6a5fb0;
+  --k4:#c49a12; --k5:#34495a; --k6:#9c6b9e;
+  /* Older names, still read by the scripts. */
+  --c1:var(--sea); --c2:var(--air); --c3:var(--k3);
+  --c4:var(--k4); --c5:var(--k5); --c6:var(--k6);
+
+  /* port network: Indian ports solid teal, overseas ports open amber rings */
+  --net-india:var(--india); --net-abroad:var(--abroad);
+  --graticule:rgba(47,111,163,.06);
+  --lane:#8494a1;            /* lane lines in the port network */
+
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:var(--font); --display:var(--font);
+
+  --r:6px;                  /* controls */
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
+
+/* ---- base -------------------------------------------------------------- */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
-     font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-header{background:var(--navy);color:#fff;padding:14px 24px;
-       display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+/* Scripts hide things with the hidden attribute; no display rule below may
+   bring them back (the admin dialog's create-only and edit-only fields). */
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--rule-strong) transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.45 var(--font);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility}
+::selection{background:var(--sea-3);color:var(--ink)}
+input,select,textarea{caret-color:var(--sea);accent-color:var(--sea)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--sea);text-underline-offset:.18em;text-decoration-thickness:1px}
+code{font:500 .92em/1 ui-monospace,'Cascadia Mono',Consolas,monospace;color:var(--ink-2)}
+button{font-family:inherit}
+
+/* ---- shell: brand bar + the page's toolbar on one pale-blue band -------- */
+.shell{background:var(--shoal);border-bottom:1px solid var(--shoal-2)}
+.shell-in{max-width:1440px;margin:0 auto;padding:0 28px}
+.bar{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+/* The coloured logo on the light shell, as the brand asks. Height-led, never
+   stretched; the clear zone is the gap around it. */
 /* A text wordmark for the fictional demo company. */
-header .logo{font-family:var(--display);font-weight:700;font-size:17px;
-  letter-spacing:.02em;color:#fff;white-space:nowrap;margin:5px 8px 5px 0}
-header .vrule{align-self:stretch;width:1px;margin:3px 4px 3px 0;
-       background:rgba(255,255,255,.25)}
-header h1{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.01em}
-header .sub{color:rgba(255,255,255,.72);font-size:13px}
-header .spacer{flex:1}
-.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 48px}
-form.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
-.filters > label,.filters .field{display:flex;flex-direction:column;gap:4px;font-size:11px;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
-.filters input,.filters select{font-family:var(--body);font-size:14px;padding:7px 9px;
-  border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
-.filters button{font-family:var(--body);font-size:14px;font-weight:600;padding:8px 18px;
-  border:0;border-radius:7px;background:var(--orange);color:#000;cursor:pointer}
-.filters a.clear{font-size:13px;color:var(--ink2);padding:9px 4px;text-decoration:none}
+.bar .logo{font:700 17px/1 var(--font);color:var(--ink);letter-spacing:.01em;white-space:nowrap;margin-right:2px}
+.bar .vrule{align-self:center;width:1px;height:26px;background:var(--rule-strong)}
+.bar h1{margin:0;font:600 16px/1.2 var(--font);font-stretch:104%;letter-spacing:-.01em;color:var(--ink)}
+.bar .sub{color:var(--ink-3);font-size:13px}
+.bar .period{color:var(--ink-2);font-size:13px;white-space:nowrap}
+.bar .spacer{flex:1}
+.bar a.sub.back{color:var(--ink-2);text-decoration:none;font-weight:500}
+.bar a.sub.back:hover{color:var(--ink);text-decoration:underline}
+.who{display:flex;align-items:center;gap:4px;font-size:13px}
+.who .name{color:var(--ink);font-weight:600;max-width:22ch;padding-right:10px;margin-right:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--rule-strong)}
+.who a,.who button.link{color:var(--ink-2);font-size:13px;font-weight:500;text-decoration:none;
+  padding:6px 8px;border-radius:var(--r);background:none;border:0;cursor:pointer;line-height:1.2}
+.who a:hover,.who button.link:hover{background:var(--shoal-2);color:var(--ink);text-decoration:none}
 
-/* carrier picker: a <details> dropdown of checkboxes, so it still works
-   (as a plain checklist) if the script below fails */
-.multi{position:relative;text-transform:none;letter-spacing:0}
-.multi summary{list-style:none;cursor:pointer;font-size:14px;color:var(--ink);
-  padding:7px 30px 7px 9px;border:1px solid var(--rule);border-radius:7px;
-  background:var(--surface);min-width:220px;max-width:280px;position:relative;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- filter toolbar ---------------------------------------------------- */
+form.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 8px;
+  padding:6px 0 18px}
+.filters > label,.filters .field{display:flex;flex-direction:column;gap:5px;
+  font-size:12px;font-weight:500;color:var(--ink-2);font-stretch:96%}
+.filters input,.filters select{font:400 14px/1.2 var(--font);height:36px;padding:0 10px;
+  border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);
+  transition:border-color .15s}
+.filters input[type=date]{width:134px}
+.filters select{padding-right:28px;min-width:96px;appearance:none;cursor:pointer;
+  background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235e6c77' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
+.filters input:hover,.filters select:hover{border-color:var(--ink-3)}
+/* Text fields show focus as their own blue edge and halo, the way the sign-in
+   form does, rather than a second outline around the box. */
+.filters input:focus-visible,.filters select:focus-visible,.usersearch:focus-visible{outline:none;
+  border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-3)}
+.filters .actions{display:flex;align-items:center;gap:4px;margin-left:auto}
+.filters button[type=submit]{height:36px;padding:0 20px;border:0;border-radius:var(--r);
+  background:var(--action);color:#fff;font:600 14px/1 var(--font);cursor:pointer;
+  transition:background .15s,transform .09s}
+.filters button[type=submit]:hover{background:var(--action-hover)}
+.filters button[type=submit]:active{transform:scale(.97)}
+.filters a.clear{font-size:13.5px;font-weight:500;color:var(--ink-2);padding:9px 10px;
+  text-decoration:none;border-radius:var(--r)}
+.filters a.clear:hover{background:var(--shoal-2);color:var(--ink)}
+
+/* Filter menus: a <details> holding a checklist, so a page whose script
+   fails still filters. The button looks like the selects beside it; the
+   menu grows out of it and shrinks back into it (ui.js), and every row
+   answers the moment the pointer goes down. */
+@keyframes panel-in{from{opacity:0;transform:translateY(-4px) scale(.985)}}
+.multi{position:relative;font-weight:400;font-stretch:100%}
+.multi summary{list-style:none;cursor:pointer;height:36px;display:block;line-height:34px;
+  font-size:14px;color:var(--ink);padding:0 30px 0 10px;border:1px solid var(--rule-strong);
+  border-radius:var(--r);background:var(--paper);min-width:172px;max-width:210px;position:relative;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:border-color .15s,background-color .15s,box-shadow .15s}
+.multi summary:hover{border-color:var(--ink-3)}
+.multi summary:focus-visible{outline:none;border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-3)}
+.multi summary:active{background-color:var(--shoal)}
 .multi summary::-webkit-details-marker{display:none}
-.multi summary::after{content:'';position:absolute;right:11px;top:50%;width:6px;height:6px;
-  border:solid var(--ink3);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg)}
-.multi[open] summary{border-color:var(--c1)}
-/* Never wider than the window: in a narrowed browser the 340px panel used to
-   hang off the right edge and take the whole page into horizontal scroll. */
-.multi .panel{position:absolute;z-index:20;top:calc(100% + 4px);left:0;
-  width:min(340px, calc(100vw - 28px));
-  background:var(--surface);border:1px solid var(--rule);border-radius:10px;
-  box-shadow:0 10px 30px rgba(15,39,66,.12);padding:10px}
-.multi .panel input[type=search]{width:100%}
-.multi .hint{font-size:12px;color:var(--ink3);margin:8px 2px 6px}
-.multi .hint.full{color:var(--s-brown)}
-.multi ul{list-style:none;margin:0;padding:0;max-height:280px;overflow-y:auto;
-  border-top:1px solid var(--rule)}
-.multi li label{display:flex;align-items:center;gap:9px;padding:7px 4px;font-size:13px;
-  color:var(--ink);cursor:pointer;border-radius:5px}
-.multi li label:hover{background:var(--bg)}
-.multi li input{margin:0;padding:0;width:15px;height:15px;accent-color:var(--navy);flex:none}
-.multi li input:disabled + span{color:var(--ink3)}
-.multi li.sel-end{border-bottom:1px solid var(--rule);margin-bottom:2px;padding-bottom:2px}
-.multi .empty{font-size:12.5px;color:var(--ink3);padding:10px 4px}
-.multi .foot{display:flex;justify-content:space-between;align-items:center;
-  gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)}
-.multi .foot button.link{background:none;color:var(--ink2);font-weight:500;padding:6px 4px}
-/* The year picker holds a handful of values, not hundreds: no search box, so
-   no list to scroll and no need for the carrier picker's width. */
-.multi.narrow summary{min-width:120px}
-.multi.narrow .panel{width:min(250px, calc(100vw - 28px))}
-.multi.narrow ul{max-height:none;border-top:0}
-.multi .part{font-style:normal;font-size:11px;color:var(--ink3);margin-left:6px}
+.multi summary::after{content:'';position:absolute;right:12px;top:50%;width:6px;height:6px;
+  border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);
+  transition:transform .22s var(--ease)}
+.multi[open] summary{border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-3)}
+.multi[open] summary::after{transform:translateY(-25%) rotate(-135deg)}
+.multi.narrow summary{min-width:118px}
+/* A filter that is narrowing the page says so in the toolbar. */
+.multi.set summary,.filters select.set,.filters input[type=date].set{border-color:var(--sea-2);
+  background-color:#f1f6fb;font-weight:500}
 
-/* applied carriers, each removable */
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 16px;font-size:12.5px}
-.chips .lead{color:var(--ink3)}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 10px;border-radius:99px;
-  background:var(--surface);border:1px solid var(--rule);color:var(--ink);text-decoration:none}
-.chip b{font-weight:500;color:var(--ink3);padding:0 4px;font-size:14px;line-height:1}
-.chip:hover{border-color:var(--ink3)}
-.chip:hover b{color:var(--ink)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+/* The menu. Never wider than the window, so one near the edge cannot push
+   the page into horizontal scroll. */
+.multi .panel{position:absolute;z-index:30;top:calc(100% + 6px);left:0;
+  width:min(360px,calc(100vw - 28px));display:flex;flex-direction:column;
+  background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:8px;color:var(--ink);
+  box-shadow:0 1px 2px rgba(19,33,44,.06),0 18px 44px -14px rgba(19,33,44,.3);
+  transform-origin:top left;will-change:transform,opacity}
+.multi[data-name=year] .panel{width:min(300px,calc(100vw - 28px))}
+.multi[data-name=location] .panel{width:min(420px,calc(100vw - 28px))}
 
-/* comparison panel */
-.cmp td.name{display:flex;align-items:center;gap:8px;font-weight:500}
-.cmp td.best{font-weight:700;color:var(--navy)}
-.cmp td.lane{max-width:260px;overflow:hidden;text-overflow:ellipsis}
-.cmp td.muted{color:var(--ink3)}
-.cmp th:nth-child(2),.cmp td:nth-child(2){text-align:right}
-.cmp th:nth-last-child(-n+2),.cmp td:nth-last-child(-n+2){text-align:left}
-.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
-.seg button{font-family:var(--body);font-size:12.5px;padding:6px 12px;border:0;
-  background:var(--surface);color:var(--ink2);cursor:pointer}
-.seg button + button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-/* The tile count comes from the template as --tiles, not as an inline
-   grid-template-columns: an inline value wins over every stylesheet rule,
-   including the narrow-screen one below, which left five tiles crushed into
-   a phone-width window and pushed the page into horizontal scroll. */
-.kpis{display:grid;grid-template-columns:repeat(var(--tiles,5),1fr);
-  gap:12px;margin-bottom:16px}
-.kpi{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
-.kpi .n{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;
-        letter-spacing:-.02em;color:var(--navy)}
-.kpi .n .u{font-size:14px;font-weight:600;color:var(--ink3);margin-left:4px}
-.kpi .l{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-top:8px}
-.kpi .d{font-size:12px;color:var(--ink2);margin-top:4px}
-/* Six columns rather than three, so a card can take a half as well as a
-   third. The named widths below are what templates actually use; nothing
-   sets a raw column count. 2/6 = the old third, 4/6 = the old two-thirds. */
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
-/* All four widths together and all at the same specificity, so the order
-   here is the only thing deciding them. Split apart, `.grid > .card` beat
-   `.card.full` on specificity and full-width cards silently became thirds. */
-.grid > .card{grid-column:span 2}          /* the old third  */
-.grid > .card.half{grid-column:span 3}     /* half the row   */
-.grid > .card.wide{grid-column:span 4}     /* the old 2/3    */
+/* search: an inset field with a lens, the match picked out in each row */
+.multi .panel input[type=search]{width:100%;height:38px;font:400 14px/1.2 var(--font);color:var(--ink);
+  padding:0 34px 0 34px;border:1px solid transparent;border-radius:8px;
+  background:var(--shoal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.6' fill='none' stroke='%235e6c77' stroke-width='1.5'/%3E%3Cpath d='M10.4 10.4l3 3' stroke='%235e6c77' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 11px center/16px;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.multi .panel input[type=search]:hover{background-color:#e1ebf2}
+.multi .panel input[type=search]:focus{outline:none;background-color:var(--paper);border-color:var(--sea);
+  box-shadow:0 0 0 3px var(--sea-3)}
+.multi .panel input[type=search]::placeholder{color:var(--ink-3)}
+.multi .panel input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;width:16px;height:16px;
+  cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23a9b7c2'/%3E%3Cpath d='M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.multi mark{background:none;color:var(--sea);font-weight:700}
+
+.multi .hint{font-size:12.5px;color:var(--ink-3);margin:9px 10px 5px;line-height:1.4}
+.multi .hint.full{color:var(--bad)}
+
+/* rows */
+.multi ul{list-style:none;margin:0;padding:2px 0 4px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin}
+.multi li label{display:flex;align-items:center;gap:11px;min-height:34px;padding:6px 10px;border-radius:7px;
+  font-size:13.5px;line-height:1.3;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none;
+  transition:background-color .12s}
+.multi li label:hover{background:var(--shoal)}
+.multi li label:active{background:var(--shoal-2);transition:none}
+.multi li label:has(input:checked){background:var(--sea-3);font-weight:500}
+.multi li label:has(input:checked):hover{background:#d3e4f2}
+.multi li label:has(input[type=radio][value='']:checked){background:none;font-weight:400}
+.multi li label:has(input[type=radio][value='']:checked):hover{background:var(--shoal)}
+.multi li label:has(input:disabled){cursor:not-allowed;color:var(--ink-3);background:none}
+.multi li span{min-width:0;overflow-wrap:anywhere}
+.multi li.sel-end{border-bottom:1px solid var(--rule-soft);margin-bottom:4px;padding-bottom:4px}
+.multi .part{font-style:normal;font-size:11.5px;font-weight:400;color:var(--ink-3);margin-left:6px}
+/* drawn controls: a square that fills blue with a tick, a ring with a dot */
+.multi li input{appearance:none;-webkit-appearance:none;margin:0;padding:0;flex:none;
+  width:17px;height:17px;min-width:17px;max-width:17px;aspect-ratio:1;box-sizing:border-box;
+  border:1.5px solid var(--rule-strong);background:var(--paper) center/11px no-repeat;cursor:inherit;
+  transition:background-color .12s,border-color .12s,box-shadow .12s}
+.multi li input[type=checkbox]{border-radius:5px}
+.multi li input[type=checkbox]:checked{background-color:var(--sea);border-color:var(--sea);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.multi li input[type=radio]{border-radius:50%}
+.multi li input[type=radio]:checked{border-color:var(--sea);background:var(--sea);box-shadow:inset 0 0 0 3.5px var(--paper)}
+.multi li label:hover input:not(:checked):not(:disabled){border-color:var(--ink-3)}
+.multi li input:disabled{opacity:.5}
+.multi li input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* a picked carrier shows the colour it will wear on every chart */
+.multi li.slot label::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;
+  margin-left:auto;background:var(--slot)}
+
+/* Years: a few big targets, so tiles rather than a list. */
+.multi[data-name=year] ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 0 6px;max-height:none}
+.multi[data-name=year] li label{position:relative;flex-direction:column;justify-content:center;gap:1px;
+  min-height:58px;padding:8px 6px;border:1px solid var(--rule);text-align:center;font-size:15px;font-weight:500}
+.multi[data-name=year] li label span{display:flex;flex-direction:column;align-items:center}
+.multi[data-name=year] li input{position:absolute;opacity:0;pointer-events:none}
+.multi[data-name=year] li label:has(input:checked){border-color:var(--sea);color:var(--sea)}
+.multi[data-name=year] li label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.multi[data-name=year] .part{margin:0;font-size:11px;color:var(--ink-3)}
+
+/* Branches: short names read faster in two columns. */
+.multi[data-name=location] ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2px;max-height:none}
+.multi[data-name=location] li.sel-end{grid-column:1/-1}
+
+/* Single-choice menus: Trade and Mode. The chosen row carries a tick; a
+   dot gives each option the colour it wears on the charts. */
+.multi.single summary{display:flex;align-items:center;line-height:1.2;min-width:100px;max-width:190px;gap:8px}
+.multi.single .panel{width:max-content;min-width:max(100%,190px);max-width:calc(100vw - 28px);padding:6px}
+.multi.single ul{max-height:none;padding:0}
+.multi.single li label{position:relative;padding:7px 36px 7px 10px;font-weight:400}
+.multi.single li input{position:absolute;opacity:0;pointer-events:none}
+.multi.single li label:has(input:checked){background:none;font-weight:600}
+.multi.single li label:has(input:checked):hover{background:var(--shoal)}
+.multi.single li label:has(input:checked)::after{content:'';position:absolute;right:11px;top:50%;
+  width:14px;height:14px;margin-top:-7px;background:var(--sea);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.8 7.3l2.7 2.7 5.7-6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.8 7.3l2.7 2.7 5.7-6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.multi.single li label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.multi .swatch{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.multi summary .swatch{margin-right:-1px}
+.multi .swatch.blank{background:none}
+
+/* ---- From and To: date menus (ui.js) ------------------------------------
+   One month of days under a header whose month and year are buttons; each
+   swaps the days for a grid to choose from (years: only those on record).
+   The chosen day is filled Chart Blue, today is Chart Blue on Shoal, days
+   from the months either side are faint, days that cannot be picked are
+   fainter still. Six weeks always, so the menu keeps its height. */
+.multi.datepick summary{display:flex;align-items:center;gap:8px;line-height:1.2;
+  min-width:150px;max-width:180px;font-variant-numeric:tabular-nums}
+.multi.datepick summary svg{flex:none;color:var(--ink-3)}
+.multi.datepick.set summary svg{color:var(--sea)}
+.multi.datepick summary .txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.multi.datepick summary .txt.none{color:var(--ink-3)}
+.multi.datepick .panel{width:auto;padding:10px 10px 8px}
+
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px}
+.cal-picks{display:flex;gap:2px}
+.cal-step,.cal-pick{height:32px;border:0;border-radius:7px;background:none;color:var(--ink);cursor:pointer;
+  font:600 14px/1 var(--font);transition:background-color .12s,color .12s}
+.cal-step{width:32px;display:grid;place-items:center;color:var(--ink-2)}
+.cal-pick{display:flex;align-items:center;gap:4px;padding:0 8px 0 10px;font-variant-numeric:tabular-nums}
+.cal-pick svg{color:var(--ink-3);transition:transform .2s var(--ease)}
+.cal-step:hover,.cal-pick:hover{background:var(--shoal)}
+.cal-step:active,.cal-pick:active{background:var(--shoal-2);transition:none}
+.cal-pick.on{background:var(--sea-3);color:var(--sea)}
+.cal-pick.on svg{color:var(--sea);transform:rotate(180deg)}
+.cal-step:disabled{color:var(--rule-strong);background:none;cursor:default}
+.cal-head.picking .cal-step{visibility:hidden}
+.cal-step:focus-visible,.cal-pick:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+.cal-body{width:252px;min-height:252px}
+.cal-week,.cal-days{display:grid;grid-template-columns:repeat(7,36px)}
+.cal-week span{height:26px;display:grid;place-items:center;font-size:11.5px;font-weight:500;
+  color:var(--ink-3);font-stretch:96%}
+.cal-day{width:34px;height:34px;margin:1px;border:0;border-radius:8px;background:none;padding:0;
+  font:400 13.5px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;
+  transition:background-color .12s,color .12s}
+.cal-day:hover{background:var(--shoal)}
+.cal-day:active{background:var(--shoal-2);transition:none}
+.cal-day.out{color:#8a97a1}
+.cal-day.today{background:var(--shoal);color:var(--sea);font-weight:600}
+.cal-day.on,.cal-day.on:hover{background:var(--sea);color:#fff;font-weight:600}
+.cal-day:disabled{color:#c3ccd3;background:none;cursor:default;font-weight:400}
+.cal-day:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* the month and year grids */
+.cal-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 2px}
+.cal-tile{height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);
+  font:500 14px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer;
+  transition:background-color .12s,border-color .12s}
+.cal-tile:hover{border-color:var(--ink-3);background:var(--shoal)}
+.cal-tile:active{background:var(--shoal-2);transition:none}
+.cal-tile.has{border-color:var(--sea-2);background:#f1f6fb}
+.cal-tile.on{border-color:var(--sea);color:var(--sea);font-weight:600}
+.cal-tile:disabled{color:#c3ccd3;border-color:var(--rule-soft);background:none;cursor:default}
+.cal-tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.cal-foot{display:flex;justify-content:space-between;margin:6px -10px -8px;padding:6px 6px;
+  border-top:1px solid var(--rule-soft);background:#f8fafc;border-radius:0 0 12px 12px}
+.cal-foot .link{height:30px;padding:0 10px;border-radius:6px;font-weight:500;font-size:13px;color:var(--ink-2)}
+.cal-foot .link:hover{color:var(--ink);background:var(--shoal);text-decoration:none}
+.cal-foot .link:disabled{color:#a9b4bc;background:none}
+
+.multi .empty{font-size:13px;color:var(--ink-3);padding:14px 8px;text-align:center}
+/* the footer stays put under the list */
+.multi .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin:4px -8px -8px;padding:8px 10px 8px 12px;border-top:1px solid var(--rule-soft);
+  background:#f8fafc;border-radius:0 0 12px 12px}
+.multi .foot button[type=submit]{height:32px;padding:0 18px;font-size:13px}
+.multi .foot button.link{color:var(--ink-2);font-weight:500}
+.multi .foot button.link:hover{color:var(--ink)}
+.multi.off summary{color:var(--ink-3);cursor:not-allowed;background:var(--rule-soft)}
+
+/* Applied filters, each removable. On the shell, under the toolbar. */
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;padding:0 0 16px;margin-top:-4px}
+.chips .lead{color:var(--ink-3);margin:0 2px 0 6px}
+.chips .lead:first-child{margin-left:0}
+.chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 4px 0 11px;
+  border-radius:99px;background:var(--paper);border:1px solid var(--shoal-2);color:var(--ink);
+  text-decoration:none;font-weight:500;transition:border-color .15s}
+.chip b{position:relative;width:20px;height:20px;border-radius:50%;flex:none;color:var(--ink-3)}
+/* the remove cross, drawn so it sits true at any size */
+.chip b::before,.chip b::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:1.5px;
+  border-radius:1px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
+.chip b::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.chip:hover{border-color:var(--rule-strong)}
+.chip:hover b{background:var(--shoal);color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+
+/* ---- page -------------------------------------------------------------- */
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px 56px}
+footer{color:var(--ink-3);font-size:12.5px;margin-top:28px;line-height:1.6}
+
+/* Headline figures: one band, hairlines between, no boxes. --tiles comes
+   from the template (never an inline grid-template, which would beat the
+   narrow-screen rule below). */
+.kpis{display:grid;grid-template-columns:repeat(var(--tiles,5),minmax(0,1fr));gap:1px;
+  background:var(--rule);margin:26px 0 26px}
+.kpi{background:var(--paper);padding:2px 24px 4px}
+.kpi:first-child{padding-left:0}
+.kpi .n{font:500 32px/1.05 var(--font);font-stretch:108%;letter-spacing:-.02em;color:var(--ink);
+  white-space:nowrap}
+.kpi .n .u{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-3);margin-left:5px;font-stretch:100%}
+.kpi .l{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink);margin-top:10px}
+.kpi .d{font-size:12.5px;color:var(--ink-3);margin-top:2px;line-height:1.4;text-wrap:pretty}
+.kpi.sea .l::before,.kpi.air .l::before{content:'';width:9px;height:9px;border-radius:50%;flex:none}
+.kpi.sea .l::before{background:var(--sea)}
+.kpi.air .l::before{background:var(--air)}
+.kpi.sea .n{color:var(--sea)}
+.kpi.air .n{color:var(--air)}
+
+/* The sheet: every panel shares one ruled sheet, the way a chart table is
+   divided, instead of cards floating on grey. The 1px gap shows the sheet's
+   rule colour between panels; the row-filling logic in dashboard.html keeps
+   rows full, so no bare rule-coloured cell is left. */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule)}
+/* All widths together and at one specificity, so order alone decides. */
+.grid > .card{grid-column:span 2}
+.grid > .card.half{grid-column:span 3}
+.grid > .card.wide{grid-column:span 4}
 .grid > .card.full,
 .grid > .card.notice{grid-column:1/-1}
-.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;
-      padding:18px;min-width:0}
-/* Card widths live together above, under .grid - not here. */
-/* Clearance counts, and the line that replaces the cargo charts when a
-   clearance mode is picked. */
-/* The clearance matrix: years across, direction down, totals on the last row
-   and the last column, grand total where the two meet. This is the table
-   people reconcile against the export, so it is sized to be read rather than
-   squinted at - a navy header band and an orange total row, the same way the
-   regional report images mark theirs, and figures large enough to read from
-   the far side of a desk. border-collapse:separate is what lets the rounded
-   corners clip; the global table rule collapses them. */
-.matrix{width:100%;font-size:15px;border-collapse:separate;border-spacing:0;
-  border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.matrix th,.matrix td{text-align:right;white-space:nowrap;border-bottom:0}
-.matrix thead th{background:var(--navy);color:#fff;padding:13px 16px;
-  font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.card{background:var(--paper);padding:20px 24px 22px;min-width:0}
+.wrap > .grid:first-child{margin-top:28px}
+.card h2{font:600 15px/1.3 var(--font);font-stretch:102%;letter-spacing:-.005em;
+  margin:0 0 16px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 20px;
+  flex-wrap:wrap;margin-bottom:14px}
+.cardhead h2{margin-bottom:0}
+.card.notice{background:var(--abroad-3);color:var(--ink-2);font-size:13.5px;line-height:1.6;padding:14px 24px}
+.card.notice b{color:var(--ink)}
+.card p.note{color:var(--ink-3);font-size:12.5px;margin:-8px 0 14px}
+.card .tablewrap + p.note{margin:14px 0 0}
+
+/* (i) beside a title for the caveat a chart would be misread without.
+   ui.js turns its title into a styled note on hover and focus. */
+.card h2 .info{flex:none;width:16px;height:16px;border-radius:50%;cursor:help;position:relative;
+  color:transparent;font-size:0;-webkit-user-select:none;user-select:none;
+  background:var(--ink-3);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='8' cy='4.9' r='.95'/%3E%3Cpath d='M8 7.2v4.6' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='8' cy='4.9' r='.95'/%3E%3Cpath d='M8 7.2v4.6' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;
+  transition:background .15s}
+.card h2 .info:hover,.card h2 .info:focus-visible,.card h2 .info.on{background:var(--sea);outline:none}
+.tip{position:fixed;z-index:50;max-width:320px;padding:9px 12px;border-radius:6px;
+  background:var(--ink);color:#fff;font:400 12.5px/1.5 var(--font);pointer-events:none;
+  box-shadow:0 8px 24px -6px rgba(19,33,44,.35);animation:panel-in .14s var(--ease)}
+
+.chartbox{position:relative;height:260px}
+.chartbox.tall{height:560px}
+.chartbox.yearly{height:812px}
+/* A donut alone on a full row keeps its legend beside it, not across the page. */
+.card.full .chartbox:has(#modeChart),.card.full .chartbox:has(#tradeChart){max-width:620px}
+.chartbox .nolib,.netbox .nolib{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  padding:24px;color:var(--ink-3);font-size:13px;line-height:1.6;
+  background:#f7f9fb;border:1px dashed var(--rule)}
+.netbox .nolib{position:relative;height:100%}
+
+/* ---- tables ------------------------------------------------------------ */
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-stretch:96%}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--rule-soft);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+thead th{color:var(--ink-3);font-weight:500;font-size:12.5px;border-bottom:1px solid var(--rule-strong)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.tablewrap{overflow-x:auto}
+
+/* carrier comparison */
+.cmp td.name{font-weight:600;font-stretch:100%}
+.cmp td.name .dot{margin-right:9px;vertical-align:0}
+/* the leader in each column */
+.cmp td.best{font-weight:700;color:var(--ink)}
+.cmp td.lane{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.cmp .muted{color:var(--ink-3)}
+.cmp th:nth-child(2),.cmp td:nth-child(2){text-align:right}
+.cmp th:nth-last-child(-n+2),.cmp td:nth-last-child(-n+2){text-align:left}
+.cmp tbody tr:hover td{background:var(--shoal)}
+
+/* The clearance matrix: years across, direction down, totals last. Ruled
+   like a ledger column - the table people reconcile against the export, so
+   its figures are set large enough to read across a desk. */
+.matrix{width:100%;font-size:15px;border-collapse:collapse}
+.matrix th,.matrix td{text-align:right;white-space:nowrap;padding:13px 16px}
+.matrix thead th{font-size:12.5px;font-weight:500;color:var(--ink-3);border-bottom:1px solid var(--rule-strong)}
 .matrix thead th:first-child,.matrix tbody th{text-align:left}
-.matrix tbody th{padding:15px 16px;font-size:15px;font-weight:600;color:var(--ink)}
-.matrix tbody td{padding:15px 16px;font-size:18px;font-weight:500;color:var(--ink);
-  font-variant-numeric:tabular-nums}
-.matrix tbody tr + tr th,.matrix tbody tr + tr td{border-top:1px solid var(--rule)}
-/* Last column: the row totals. */
+.matrix tbody th{font-size:14.5px;font-weight:600;color:var(--ink)}
+.matrix tbody td{font-size:17px;font-weight:500;color:var(--ink);font-stretch:104%}
+.matrix tbody tr + tr th,.matrix tbody tr + tr td{border-top:1px solid var(--rule-soft)}
 .matrix .edge{border-left:1px solid var(--rule)}
 .matrix tbody td.edge{font-weight:700}
-/* Last row: the column totals, and where they meet, the grand total. */
-.matrix tbody tr.edge th,.matrix tbody tr.edge td{background:var(--orange);
-  color:#000;font-weight:700;border-top:2px solid var(--navy)}
-.matrix tbody tr.edge td.grand{font-size:21px}
-.card .clr td:first-child,.card .clr th:first-child{white-space:normal}
-.card .clr tr.zero td{color:var(--ink3)}
-.card.notice{background:#fdf1e0;border-color:#f0d9b5;
-  color:var(--ink2);font-size:13px;line-height:1.6;padding:14px 18px}
-.card.notice b{color:var(--navy)}
-/* The subtitle under each chart title is gone, so the heading now carries
-   the whole gap down to the plot itself. */
-.card h2{font-family:var(--display);font-size:15px;font-weight:600;margin:0 0 14px;
-  display:flex;align-items:center;gap:7px}
-/* Small (i) beside a title, for the one or two charts that would be misread
-   without a caveat. Hover or focus shows it; it costs no vertical space. */
-.card h2 .info{flex:none;width:15px;height:15px;border-radius:50%;
-  background:var(--rule);color:var(--ink3);cursor:help;
-  font:700 10px/15px var(--body);text-align:center;font-style:italic;
-  -webkit-user-select:none;user-select:none}
-.card h2 .info:hover,.card h2 .info:focus{background:var(--c1);color:#fff;outline:none}
-.cardhead h2{margin-bottom:0}
-/* Only recent.html still uses this; it is not included on the page. */
-.card p.note{color:var(--ink3);font-size:12px;margin:-8px 0 14px}
-.chartbox{position:relative;height:260px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
-th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
-thead th{color:var(--ink3);font-weight:600;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
-.tablewrap{overflow-x:auto}
-.chartbox .nolib{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
-  padding:18px;color:var(--ink3);font-size:12.5px;line-height:1.6;
-  border:1px dashed var(--rule);border-radius:8px}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
-.pill.CLOSE{background:#e6f4ec;color:#15803d}
-.pill.GENERATED{background:#fdf1e0;color:var(--s-brown)}
-footer{color:var(--ink3);font-size:12px;margin-top:26px;line-height:1.6}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}
-  .grid{grid-template-columns:1fr}
-  .grid > .card,.grid > .card.wide,.grid > .card.half{grid-column:span 1}
-  /* Anchored to the picker's right edge, so a panel near the window edge
-     opens inwards instead of off the screen. */
-  .multi .panel{left:auto;right:0}}
+.matrix tbody tr.edge th,.matrix tbody tr.edge td{font-weight:600;border-top:1px solid var(--rule-strong);
+  background:var(--shoal)}
+.matrix tbody tr.edge td.grand{font-size:20px}
 
-/* Taller chart box: the top-carriers chart (10 rows with logos) and the
-   Mode donut beside it, so that row lines up. */
-.chartbox.tall{height:560px}
-/* Ten carriers with a bar per year. The bars are packed tightly inside each
-   row (see carrier-chart.js), so this needs less height than it looks - at
-   640 the rows floated in whitespace. */
-.chartbox.yearly{height:520px}
+/* segmented control */
+.seg{display:inline-flex;padding:2px;gap:2px;background:var(--shoal);border-radius:8px;
+  border:1px solid var(--shoal-2)}
+.seg button{font:500 13px/1 var(--font);height:30px;padding:0 14px;border:0;border-radius:6px;
+  background:transparent;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 2px rgba(19,33,44,.12),0 0 0 1px rgba(19,33,44,.04)}
 
-/* ---- port network (templates/partials/network.html, static/js/network.js) */
+/* ---- port network ------------------------------------------------------ */
 .netctl{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.netport{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--ink3)}
-.netport select{font-family:var(--body);font-size:13px;padding:6px 8px;max-width:300px;
-  border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink);
-  text-transform:none;letter-spacing:0}
-/* The source / destination pickers are the filter bar's .multi dropdown, so
-   they only need the bits that differ: a destination list with no source to
-   belong to is dead, and the chips below are buttons rather than links. */
-.multi.off summary{color:var(--ink3);cursor:not-allowed}
-.netsources{margin:0 0 10px}
-.netsources .chip{font-family:var(--body);font-size:12.5px;cursor:pointer}
-.netsources .chip.on{border-color:var(--ink3);background:var(--bg)}
-.netreset{font-family:var(--body);font-size:12.5px;padding:6px 12px;border:1px solid var(--rule);
-  border-radius:7px;background:var(--surface);color:var(--ink2);cursor:pointer}
-.netreset:hover{border-color:var(--ink3);color:var(--ink)}
-.netlegend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;
-  color:var(--ink2);margin:4px 0 10px}
-.netlegend > span{display:inline-flex;align-items:center;gap:6px}
-.netlegend .muted{color:var(--ink3)}
+.netport{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:4px;row-gap:5px;
+  font-size:12px;font-weight:500;color:var(--ink-2)}
+.netport > span{color:var(--ink-3);font-weight:400;white-space:nowrap}
+.netport > details{grid-column:1/-1}
+.netsources{margin:0 0 10px;padding:0}
+.netsources .chip{font:500 13px/1 var(--font);cursor:pointer}
+.netsources .chip.on{border-color:var(--ink-3);background:var(--shoal)}
+.netreset{font:500 13px/1 var(--font);height:36px;padding:0 14px;border:1px solid var(--rule-strong);
+  border-radius:var(--r);background:var(--paper);color:var(--ink-2);cursor:pointer;transition:border-color .15s,color .15s}
+.netreset:hover{border-color:var(--ink-3);color:var(--ink)}
+.netreset:active{transform:scale(.97)}
+.netlegend{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:12.5px;
+  color:var(--ink-2);margin:2px 0 12px}
+.netlegend > span{display:inline-flex;align-items:center;gap:7px}
+.netlegend .muted{color:var(--ink-3)}
+.dot.india{background:var(--net-india)}
+.dot.abroad{background:var(--paper);box-shadow:inset 0 0 0 2px var(--net-abroad)}
 .netwrap{position:relative}
-.netbox{height:600px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
-.netstatus{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--ink2);
-  background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;pointer-events:none}
-.netbox .nolib{position:relative;height:100%}
-.nettip{font-family:var(--body);font-size:12px;line-height:1.5;color:var(--ink);max-width:340px}
+/* The signature: the graph sits on a chart - a faint graticule inside a
+   double neatline - so lanes read as tracks across water. */
+.netbox{height:620px;background-color:var(--paper);
+  background-image:linear-gradient(var(--graticule) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--graticule) 1px,transparent 1px);
+  background-size:72px 72px;background-position:-1px -1px;
+  border:1px solid var(--rule);outline:1px solid var(--rule-soft);outline-offset:3px;margin:4px}
+.netstatus{position:absolute;left:14px;bottom:12px;font-size:12.5px;color:var(--ink-2);
+  background:rgba(255,255,255,.92);padding:4px 9px;border-radius:4px;pointer-events:none;
+  border:1px solid var(--rule-soft)}
+.nettip{font:400 12.5px/1.5 var(--font);color:var(--ink);max-width:340px}
 .nettip .h{font-weight:600;margin-bottom:2px}
-.nettip .m{color:var(--ink3);margin-top:4px}
+.nettip .m{color:var(--ink-3);margin-top:4px}
 .nettip .c{white-space:nowrap}
-/* vis-network injects its own tooltip CSS after ours, hence the extra specificity */
-.netwrap div.vis-tooltip{background-color:var(--surface);border:1px solid var(--rule);
-  border-radius:8px;box-shadow:0 8px 24px rgba(15,39,66,.12);padding:8px 10px;
-  font-family:var(--body);color:var(--ink)}
-.nethint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:rgba(15,39,66,.35);color:#fff;font-size:15px;font-weight:600;border-radius:8px;
+/* vis-network adds its own tooltip CSS after ours, hence the specificity */
+.netwrap div.vis-tooltip{background-color:var(--paper);border:1px solid var(--rule);border-radius:6px;
+  box-shadow:0 12px 32px -8px rgba(19,33,44,.25);padding:9px 12px;font-family:var(--font);color:var(--ink)}
+.nethint{position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;
+  background:rgba(19,33,44,.42);color:#fff;font-size:15px;font-weight:600;
   opacity:0;transition:opacity .25s;pointer-events:none}
 .nethint.show{opacity:1}
-@media(max-width:700px){.netbox{height:440px}}
 
-/* ---- sign-in, password and admin pages ---------------------------------
-   templates/auth/, templates/admin/, static/js/auth.js, static/js/admin.js.
-   The contract behind them is AUTH_API.md. Everything here reuses the tokens
-   at the top of this file; nothing introduces a colour of its own. */
+/* ---- shared form parts (sign-in, password, admin) ---------------------- */
+.authpage{min-height:100vh;display:flex;flex-direction:column;background:#f3f7fa}
+.authwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:40px 16px 72px}
+.authcard{width:100%;max-width:400px;background:var(--paper);border:1px solid var(--rule);
+  border-radius:8px;padding:28px 28px 26px;
+  box-shadow:0 1px 2px rgba(19,33,44,.05),0 18px 40px -16px rgba(19,33,44,.18)}
+.authcard h2{font:600 21px/1.2 var(--font);font-stretch:104%;letter-spacing:-.015em;margin:0 0 20px;color:var(--ink)}
+.authfoot{margin:0;font-size:13.5px;color:var(--ink-2)}
+.authfoot a{color:var(--sea);font-weight:500}
+.authfoot a:hover{color:var(--ink)}
+.authrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+p.lede{color:var(--ink-2);font-size:14px;line-height:1.55;margin:-12px 0 20px}
+.sheet p.lede{margin:0 0 18px}
 
-/* The signed-out shell: brand bar, then one card in the middle of the page. */
-.authpage{min-height:100vh;display:flex;flex-direction:column}
-.authwrap{flex:1;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:14px;padding:32px 16px 56px}
-.authcard{width:100%;max-width:420px;background:var(--surface);
-  border:1px solid var(--rule);border-radius:10px;padding:26px 24px 24px;
-  box-shadow:0 1px 2px rgba(15,39,66,.04),0 8px 24px rgba(15,39,66,.06)}
-.authcard h2{font-family:var(--display);font-size:20px;font-weight:600;
-  margin:0 0 18px;color:var(--navy)}
-.authfoot{margin:0;font-size:13px;color:var(--ink2)}
-.authfoot a{color:var(--s-blue)}
-.authrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-/* Pulls up under the heading's own 18px, so a card reads the same whether
-   it has a line of explanation or goes straight to the first field. */
-p.lede{color:var(--ink2);font-size:13.5px;line-height:1.55;margin:-10px 0 18px}
-.sheet p.lede{margin:0 0 16px}
+.authcard .field,.sheet .field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.authcard label,.sheet label{font-size:13px;font-weight:600;color:var(--ink)}
+.authcard input,.sheet input,.sheet select{font:400 15px/1.2 var(--font);height:42px;padding:0 12px;
+  border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper);color:var(--ink);
+  width:100%;transition:border-color .15s,box-shadow .15s}
+.sheet select{appearance:none;padding-right:30px;cursor:pointer;
+  background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235e6c77' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.authcard input:hover,.sheet input:hover,.sheet select:hover{border-color:var(--ink-3)}
+.authcard input:focus,.sheet input:focus,.sheet select:focus{outline:none;border-color:var(--sea);
+  box-shadow:0 0 0 3px var(--sea-3)}
+.field.bad input{border-color:var(--bad);background:var(--bad-3)}
+.field.bad input:focus{box-shadow:0 0 0 3px rgba(168,58,28,.16)}
+.field .msg{margin:0;font-size:13px;color:var(--bad)}
+.field .msg:empty{display:none}
+.field .hint{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.field.check label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:400;color:var(--ink)}
+.field.check input{width:16px;height:16px;flex:none}
+input.otp{letter-spacing:.45em;font-size:20px;text-align:center;font-weight:600}
 
-/* Fields. The same shape on every form here, so a message always appears in
-   the same place relative to the input it is about. */
-.authcard .field,.sheet .field{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
-.authcard label,.sheet label{font-size:12px;letter-spacing:.04em;
-  text-transform:uppercase;color:var(--ink3)}
-.authcard input,.sheet input,.sheet select{font-family:var(--body);font-size:15px;
-  padding:10px 11px;border:1px solid var(--rule);border-radius:7px;
-  background:var(--surface);color:var(--ink);width:100%}
-.authcard input:focus,.sheet input:focus,.sheet select:focus{outline:none;
-  border-color:var(--s-blue);box-shadow:0 0 0 3px rgba(31,111,209,.15)}
-.field.bad input{border-color:var(--s-brown);background:#fffaf6}
-.field .msg{margin:0;font-size:12.5px;color:var(--s-brown);min-height:0}
-.field.bad .msg{margin-top:1px}
-.field .hint{margin:0;font-size:12px;color:var(--ink3)}
-.field.check label{display:flex;align-items:center;gap:9px;font-size:14px;
-  text-transform:none;letter-spacing:0;color:var(--ink)}
-.field.check input{width:16px;height:16px;accent-color:var(--navy);flex:none}
-input.otp{letter-spacing:.4em;font-size:19px;text-align:center}
-
-/* An input with Show / Generate sitting inside its right edge. */
 .withbutton{position:relative;display:flex;align-items:center}
-.withbutton input{padding-right:74px}
-.withbutton .link{position:absolute;right:6px;padding:6px 8px;font-size:12.5px}
+.withbutton input{padding-right:84px}
+.withbutton .link{position:absolute;right:6px;padding:6px 9px;font-size:13px;font-weight:500}
 
-button.primary{font-family:var(--body);font-size:15px;font-weight:600;
-  padding:11px 18px;border:0;border-radius:7px;background:var(--orange);
-  color:#000;cursor:pointer;width:100%}
-button.primary:hover{background:var(--s-orange-l)}
-button.primary:disabled{background:var(--s-grey);color:var(--ink3);cursor:not-allowed}
-button.primary.danger{background:var(--s-brown);color:#fff}
-button.primary.danger:hover{background:#8d4000}
-button.link{font-family:var(--body);font-size:13px;background:none;border:0;
-  padding:4px 2px;color:var(--s-blue);cursor:pointer}
-button.link:hover{text-decoration:underline}
-button.link:disabled{color:var(--ink3);cursor:not-allowed;text-decoration:none}
-button.link.danger{color:var(--s-brown)}
+button.primary{font:600 15px/1 var(--font);height:44px;padding:0 20px;border:0;border-radius:var(--r);
+  background:var(--action);color:#fff;cursor:pointer;width:100%;
+  transition:background .15s,transform .09s}
+button.primary:hover{background:var(--action-hover)}
+button.primary:active{transform:scale(.985)}
+button.primary:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;transform:none}
+button.primary.danger{background:var(--bad)}
+button.primary.danger:hover{background:#8a2e15}
+button.link{font:500 13.5px/1.2 var(--font);background:none;border:0;padding:4px 2px;
+  color:var(--sea);cursor:pointer;border-radius:4px}
+button.link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.18em}
+button.link:disabled{color:var(--ink-3);cursor:not-allowed;text-decoration:none}
+button.link.danger{color:var(--bad)}
 
-/* One banner per form, for the sentence the server sent back. */
-.banner{font-size:13.5px;line-height:1.5;padding:11px 13px;border-radius:7px;
-  margin:0 0 16px;border:1px solid}
-.banner.bad{background:#fdf2ee;border-color:#f0cdba;color:#7a3700}
-.banner.info{background:#eef4fa;border-color:#c6dbec;color:#13456e}
+.banner{font-size:13.5px;line-height:1.5;padding:11px 14px;border-radius:var(--r);margin:0 0 18px;border:1px solid}
+.banner.bad{background:var(--bad-3);border-color:#efc4b5;color:#7c2a12}
+.banner.info{background:var(--sea-3);border-color:#bcd3e4;color:#123d5e}
+
+/* live password checklist, filled by auth.js */
+ul.strength{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;
+  font-size:12.5px;color:var(--ink-3)}
+ul.strength li{display:flex;align-items:center;gap:6px}
+ul.strength .mark{width:13px;height:13px;border-radius:50%;flex:none;border:1px solid var(--rule-strong);
+  background:var(--paper);position:relative;transition:background .15s,border-color .15s}
+ul.strength li.met{color:var(--ink-2)}
+ul.strength li.met .mark{background:var(--good);border-color:var(--good)}
+ul.strength li.met .mark::after{content:'';position:absolute;left:4px;top:1.5px;width:3px;height:6px;
+  border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+ul.strength li.unmet{color:var(--bad)}
+ul.strength li.unmet .mark{border-color:var(--bad)}
 
 /* ---- admin ------------------------------------------------------------- */
-header .who{display:flex;align-items:center;gap:14px;font-size:13px;
-  color:rgba(255,255,255,.72)}
-header .who .name{color:#fff;font-weight:500;max-width:22ch;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .who a,header .who button.link{color:rgba(255,255,255,.82);font-size:13px;
-  text-decoration:none;padding:0}
-header .who a:hover,header .who button.link:hover{color:#fff;text-decoration:underline}
-header a.sub.back{text-decoration:none}
-header a.sub.back:hover{color:#fff}
-
-.usersearch{font-family:var(--body);font-size:13px;padding:7px 9px;min-width:220px;
-  border:1px solid var(--rule);border-radius:7px;background:var(--surface);color:var(--ink)}
-.netctl .primary{width:auto}
-
-/* The accounts table is the matrix table with left-aligned text columns -
-   names and emails are read, not compared as figures. */
-.matrix.users td.text,.matrix.users th{font-size:14px;font-weight:400;
-  text-align:left;padding:12px 16px}
+.usersearch{font:400 14px/1.2 var(--font);height:36px;padding:0 12px;min-width:240px;
+  border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper);color:var(--ink)}
+.usersearch:focus{outline:none;border-color:var(--sea);box-shadow:0 0 0 3px var(--sea-3)}
+.netctl .primary{width:auto;height:36px;font-size:14px}
+.matrix.users td.text,.matrix.users th{font-size:14px;font-weight:400;text-align:left;padding:13px 16px}
+.matrix.users thead th{font-size:12.5px;font-weight:500}
 .matrix.users tbody th{font-weight:600}
-.matrix.users tbody tr.off th,.matrix.users tbody tr.off td.text{color:var(--ink3)}
-.matrix.users tbody tr.loading td{text-align:left;color:var(--ink3);font-size:13.5px}
+.matrix.users tbody tr:hover > *{background:var(--shoal)}
+.matrix.users tbody tr.off th,.matrix.users tbody tr.off td.text{color:var(--ink-3)}
+.matrix.users tbody tr.loading td{text-align:left;color:var(--ink-3);font-size:13.5px}
 .matrix.users td.actions{white-space:nowrap}
 .matrix.users td.actions button{margin-right:12px}
 .matrix.users td.actions button:last-child{margin-right:0}
-.matrix.users .part{margin-left:7px}
+.matrix.users .part{margin-left:8px;font-style:normal;font-size:12px;font-weight:500;color:var(--ink-3)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap;color:var(--ink-2)}
+.tag::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--good)}
+.tag.locked{color:var(--bad)}
+.tag.temp{color:var(--land)}
+.tag.off{color:var(--ink-3)}
 
-.tag{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:99px;
-  border:1px solid;white-space:nowrap}
-.tag.ok{background:#eef4fa;border-color:#c6dbec;color:#13456e}
-.tag.locked{background:#fdf2ee;border-color:#f0cdba;color:#7a3700}
-.tag.temp{background:#fff6e2;border-color:#f0dcae;color:#6b4a00}
-.tag.off{background:var(--s-grey-l);border-color:var(--s-grey);color:var(--ink3)}
-
-/* Dialogs: the add / edit sheet and the two confirmations. */
-dialog.sheet{width:min(440px, calc(100vw - 32px));border:1px solid var(--rule);
-  border-radius:10px;padding:24px;background:var(--surface);color:var(--ink)}
-dialog.sheet::backdrop{background:rgba(15,39,66,.35)}
-dialog.sheet h2{font-family:var(--display);font-size:18px;font-weight:600;
-  margin:0 0 14px;color:var(--navy)}
-dialog.sheet .sheetfoot{display:flex;align-items:center;justify-content:flex-end;
-  gap:14px;margin-top:20px}
+dialog.sheet{width:min(440px,calc(100vw - 32px));border:1px solid var(--rule);border-radius:10px;
+  padding:26px;background:var(--paper);color:var(--ink);
+  box-shadow:0 24px 64px -16px rgba(19,33,44,.35)}
+dialog.sheet[open]{animation:panel-in .18s var(--ease)}
+dialog.sheet::backdrop{background:rgba(19,33,44,.38)}
+dialog.sheet h2{font:600 19px/1.25 var(--font);letter-spacing:-.01em;margin:0 0 16px;color:var(--ink)}
+dialog.sheet .sheetfoot{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:22px}
 dialog.sheet .sheetfoot .primary{width:auto}
 
-@media(max-width:700px){
-  header .who{width:100%;order:9;gap:12px}
-  .authcard{padding:22px 18px 20px}
-}
-/* The count under the accounts table reads as a caption for it, not as one
-   more row: .card p.note pulls up by design, which is wrong below a table. */
-.card .tablewrap + p.note{margin:14px 0 0}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
 
-/* Live password checklist, filled by auth.js from the same four classes the
-   server enforces (dashboard/auth/passwords.py). Untouched rules are grey:
-   a form nobody has typed in yet has not failed anything. */
-ul.strength{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;
-  gap:2px 14px;font-size:12px;color:var(--ink3)}
-ul.strength li{display:flex;align-items:center;gap:6px}
-ul.strength .mark{width:13px;height:13px;border-radius:50%;flex:none;
-  border:1px solid var(--rule);background:var(--surface);position:relative}
-ul.strength li.met{color:var(--ink2)}
-ul.strength li.met .mark{background:var(--s-blue);border-color:var(--s-blue)}
-/* A tick, drawn rather than a glyph so it lines up at any font size. */
-ul.strength li.met .mark::after{content:'';position:absolute;left:4px;top:1.5px;
-  width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;
-  transform:rotate(45deg)}
-ul.strength li.unmet{color:var(--s-brown)}
-ul.strength li.unmet .mark{border-color:#e3b79a}
+/* ---- the loader ---------------------------------------------------------
+   A frosted acrylic sheet over everything: the page blurred and lifted
+   behind a pale tint, with a fine grain so it reads as a material rather
+   than a fog. The mark sits in the middle with a quiet line under it saying
+   what is happening. In fast, out a little slower. */
+.loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  background:rgba(244,248,251,.66);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  opacity:0;visibility:hidden;transition:opacity .24s var(--ease),visibility 0s linear .24s}
+.loader::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.loader.on{opacity:1;visibility:visible;transition:opacity .14s var(--ease),visibility 0s}
+.loader-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;
+  transform:translateY(-4vh)}
+.loader-in img{display:block;width:150px;height:100px}
+.loader-text{font:500 13px/1.2 var(--font);color:var(--ink-2);letter-spacing:.01em}
+/* Without the backdrop blur, a near-solid sheet still hides the page. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .loader{background:rgba(244,248,251,.94)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .loader{background:#f3f7fa;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* First load with no script to take it down: CSS does, after a while, and
+   at once where the browser says scripting is off. */
+@keyframes loader-giveup{to{opacity:0;visibility:hidden}}
+.loader.boot{animation:loader-giveup .2s 12s forwards}
+@media (scripting:none){.loader{display:none}}
+@media print{.loader{display:none}}
+
+/* ---- narrower windows -------------------------------------------------- */
+@media (max-width:1180px){
+  .filters .actions{margin-left:0}
+}
+@media (max-width:1100px){
+  /* Tiles re-flow by how many there are, and a short last row is closed up
+     by its last tile, so no bare cell of rule colour shows. */
+  .kpis[style*="--tiles:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis[style*="--tiles:5"],.kpis[style*="--tiles:6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis[style*="--tiles:5"] .kpi:last-child{grid-column:span 2}
+  .kpi,.kpi:first-child{padding:14px 18px}
+  /* donuts stacked under a chart no longer need the tall box they matched */
+  .chartbox.tall:has(#modeChart),.chartbox.tall:has(#tradeChart){height:320px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid > .card,.grid > .card.wide,.grid > .card.half{grid-column:1/-1}
+  .multi .panel{left:auto;right:0;transform-origin:top right}
+  .filters > label:first-child + label + .field .panel{left:0;right:auto}
+  .filters > .datefield:first-child .panel,.filters > .datefield + .datefield + .field .panel{left:0;right:auto;transform-origin:top left}
+}
+@media (max-width:700px){
+  .shell-in,.wrap{padding-left:16px;padding-right:16px}
+  .bar{gap:10px;padding:10px 0}
+  .bar .period{order:5;width:100%}
+  .who{order:9;width:100%;margin-left:-8px}
+  .kpis[style*="--tiles"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis[style*="--tiles"] .kpi:last-child{grid-column:auto}
+  .kpis[style*="--tiles"] .kpi:nth-child(odd):last-child{grid-column:1/-1}
+  .kpi .n{font-size:26px}
+  .card{padding:18px 16px}
+  .filters input[type=date]{width:100%}
+  .filters > label,.filters .field{flex:1 1 140px}
+  .multi summary,.multi.narrow summary,.multi.datepick summary{min-width:0;max-width:none;width:100%}
+  .filters .actions{width:100%}
+  .filters .actions button[type=submit]{flex:1}
+  .netbox{height:460px}
+  .authcard{padding:24px 20px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+@media (prefers-contrast:more){
+  :root{--rule:#8d9ba6;--rule-soft:#c3ccd3;--ink-3:#45535e}
+}
+@media print{
+  .shell{background:none;border-bottom:1px solid var(--ink)}
+  form.filters,.chips,.netctl,.netlegend .muted{display:none}
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 100" width="150" height="100" role="img" aria-label="Loading">
+  <style>
+    .lane{fill:none;stroke:#2f6fa3;stroke-width:4;stroke-linecap:round;stroke-dasharray:118;stroke-dashoffset:118;animation:draw 1.8s cubic-bezier(.45,0,.2,1) infinite}
+    .ship{fill:#2f6fa3;offset-path:path('M28 70 C 55 20, 95 20, 122 46');animation:sail 1.8s cubic-bezier(.45,0,.2,1) infinite}
+    @keyframes draw{0%{stroke-dashoffset:118}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-118}}
+    @keyframes sail{0%{offset-distance:0%;opacity:1}55%{offset-distance:100%;opacity:1}56%,100%{offset-distance:100%;opacity:0}}
+    @media (prefers-reduced-motion:reduce){.lane{animation:none;stroke-dashoffset:0}.ship{animation:none;opacity:0}}
+  </style>
+  <path class="lane" d="M28 70 C 55 20, 95 20, 122 46"/>
+  <circle class="ship" r="4"/>
+  <circle cx="28" cy="70" r="11" fill="#237a73"/>
+  <circle cx="122" cy="46" r="8.5" fill="#fff" stroke="#d08a2a" stroke-width="4"/>
+</svg>

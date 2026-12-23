@@ -27,6 +27,9 @@ front, with its own JWT login.
   to expand its lanes. Built on vis-network; lanes that run both ways get their
   labels split along the arrow with the `labelPosition` edge option.
 - **Filters** - dates, years, branch, carrier / airline, trade and mode, all in the URL.
+  Trade and mode are matched on segment codes, set in one place
+  ([dashboard/segments.py](dashboard/segments.py)): Export covers sea and air export
+  freight plus cross trade, Import covers import freight; clearance and transport are neither.
 - **Login and admin** - Argon2 password hashing, short-lived JWT access tokens with
   refresh, email OTP password reset, account lockout and rate limiting, and an
   admin page for users.
@@ -36,7 +39,8 @@ front, with its own JWT login.
 ## Tech stack
 
 Python 3.10+, Flask, pandas, SQLite, Waitress · Chart.js, vis-network · PyJWT,
-argon2-cffi · Docker
+argon2-cffi · Docker. No CDN: libraries and the Archivo font ship in `static/`,
+so it runs on a server with no internet. The design system is in [DESIGN.md](DESIGN.md).
 
 ## Quick start
 

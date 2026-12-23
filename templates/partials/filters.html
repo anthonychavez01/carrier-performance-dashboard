@@ -12,8 +12,13 @@
 {% set covered = (options.carriers_sea if show_sea_picker else [])
                  + (options.carriers_air if show_air_picker else []) %}
 <form class="filters" method="get">
-  <label>From<input type="date" name="from" value="{{ args.get('from','') }}"></label>
-  <label>To<input type="date" name="to" value="{{ args.get('to','') }}"></label>
+  {# From / To. ui.js turns each into a date menu; these inputs stay and
+     submit. min/max are the jobs on record, which also limits the years the
+     menu offers. #}
+  <label>From<input type="date" name="from" value="{{ args.get('from','') }}"
+    {% if span and span.a %}min="{{ span.a }}" max="{{ span.b }}"{% endif %}></label>
+  <label>To<input type="date" name="to" value="{{ args.get('to','') }}"
+    {% if span and span.a %}min="{{ span.a }}" max="{{ span.b }}"{% endif %}></label>
 
   <div class="field">Year
     <details class="multi narrow" data-name="year">
@@ -135,7 +140,7 @@
   {% endfor %}
 
   <label>Trade<select name="trade"><option value="">All</option>
-    {% for t in options.trades %}<option {{ 'selected' if args.get('trade')==t }}>{{ t }}</option>{% endfor %}
+    {% for t in options.trades %}<option value="{{ t }}" {{ 'selected' if args.get('trade')==t }}>{{ t|title }}</option>{% endfor %}
   </select></label>
   {# The value sent must stay exactly as the backend lists it; only the text
      the user reads is tidied. #}
@@ -144,8 +149,10 @@
   <label>Mode<select name="mode"><option value="">All</option>
     {% for m in options.modes %}<option value="{{ m }}" {{ 'selected' if args.get('mode')==m }}>{{ mode_text.get(m, m|title) }}</option>{% endfor %}
   </select></label>
-  <button type="submit">Apply</button>
-  <a class="clear" href="/">Reset</a>
+  <div class="actions">
+    <button type="submit">Apply</button>
+    <a class="clear" href="/">Reset</a>
+  </div>
 </form>
 
 {% if selected or selected_years or selected_locations %}
@@ -153,20 +160,20 @@
   {% if selected_locations %}
   <span class="lead">Location</span>
   {% for l in selected_locations %}
-  <a class="chip" href="{{ url_without_location(l) }}" title="Remove {{ location_label(l) }}">{{ location_label(l) }}<b aria-hidden="true">&times;</b></a>
+  <a class="chip" href="{{ url_without_location(l) }}" title="Remove {{ location_label(l) }}">{{ location_label(l) }}<b aria-hidden="true"></b></a>
   {% endfor %}
   {% endif %}
   {% if selected_years %}
   <span class="lead">{{ 'Years' if selected_years|length > 1 else 'Year' }}</span>
   {% for y in selected_years %}
-  <a class="chip" href="{{ url_without_year(y) }}" title="Remove {{ y }}">{{ y }}<b aria-hidden="true">&times;</b></a>
+  <a class="chip" href="{{ url_without_year(y) }}" title="Remove {{ y }}">{{ y }}<b aria-hidden="true"></b></a>
   {% endfor %}
   {% endif %}
   {% if selected %}
   <span class="lead">{{ 'Comparing' if selected|length > 1 else 'Carrier' }}</span>
   {% for c in selected %}
   <a class="chip" href="{{ url_without_carrier(c) }}" title="Remove {{ c }}">
-    {% if selected|length > 1 %}<span class="dot" style="background:var(--k{{ loop.index }})"></span>{% endif %}{{ c }}<b aria-hidden="true">&times;</b></a>
+    {% if selected|length > 1 %}<span class="dot" style="background:var(--k{{ loop.index }})"></span>{% endif %}{{ c }}<b aria-hidden="true"></b></a>
   {% endfor %}
   {% endif %}
 </div>

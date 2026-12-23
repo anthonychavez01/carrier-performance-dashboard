@@ -1,6 +1,7 @@
 {# Carrier comparison: table + monthly trend. Shown only with 2+ carriers. Owner: frontend & charts. #}
   {% if data.compare %}{% set cmp = data.compare %}{% set best = cmp.best %}
   <div class="card full">
+    {# Caveat, formerly an (i) note on screen: The last point covers only part of its month - data runs to {{ span.b }}. #}
     <h2>Carrier comparison</h2>
     <div class="tablewrap">
     <table class="cmp">
@@ -31,8 +32,7 @@
   <div class="card full">
     <div class="cardhead">
       <div>
-        <h2>Monthly trend by carrier<span class="info" tabindex="0" role="note"
-          title="The last point covers only part of its month - data runs to {{ span.b }}.">i</span></h2>
+        <h2>Monthly trend by carrier</h2>
       </div>
       {# Same rule as the table: offer the measure these carriers are actually
          moved by. data-fmt tells compare.js how to print it. #}

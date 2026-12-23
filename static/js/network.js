@@ -66,21 +66,24 @@
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = {
-    india: css('--net-india') || '#257DE0',
-    abroad: css('--net-abroad') || '#F47230',
-    edge: css('--ink3') || '#7b8494',
-    edgeHi: css('--ink') || '#111827',
-    label: css('--ink') || '#111827',
+    india: css('--net-india') || '#237a73',
+    abroad: css('--net-abroad') || '#d08a2a',
+    edge: css('--lane') || '#8494a1',
+    edgeHi: css('--ink') || '#13212c',
+    label: css('--ink') || '#13212c',
+    soft: css('--ink2') || '#3f4e5a',
     surface: css('--surface') || '#ffffff',
   };
+  const FACE = "Archivo, system-ui, sans-serif";
+  // Drawn like a chart: an Indian port is a solid teal dot, an overseas port
+  // an open amber ring, so the two read apart by shape as well as colour.
+  const RING = 2.5;
   const fmt = n => Math.round(n).toLocaleString();
   const laneId = l => l.pol + '→' + l.pod;
-  // Lane colours, one per source. Taken from the comparison palette but NOT
-  // in its usual order: slots 1 and 2 are the two node colours (Indian blue,
-  // overseas orange), so a source drawn in slot 1 has a blue ring on a blue
-  // node and disappears. Teal and amber come first instead; the node colours
-  // are kept for last, where a fifth and sixth source would be.
-  const SLOTS = ['--k3', '--k4', '--k5', '--k6', '--k1', '--k2'];
+  // Lane colours, one per source, from the comparison palette. Teal and
+  // vermilion sit close to the port colours (teal India, amber overseas), so
+  // they are kept for last, where a fifth and sixth source would be.
+  const SLOTS = ['--k3', '--k6', '--k5', '--k4', '--k2', '--k1'];
   const slotColour = i => css(SLOTS[i % SLOTS.length]) || C.edge;
 
   const state = {
@@ -142,15 +145,17 @@
     nodes: {
       shape: 'dot',
       scaling: { min: 8, max: 44, label: { enabled: false } },
-      font: { face: 'IBM Plex Sans, system-ui, sans-serif', size: 12, color: C.label,
-              strokeWidth: 3, strokeColor: C.surface },
+      font: { face: FACE, size: 12, color: C.label,
+              strokeWidth: 4, strokeColor: C.surface },
       borderWidth: 1.5,
     },
     edges: {
       arrows: { to: { enabled: true, scaleFactor: 0.55 } },
       width: 1.4,
       color: { color: C.edge, highlight: C.edgeHi, hover: C.edgeHi, inherit: false },
-      font: { face: 'IBM Plex Sans, system-ui, sans-serif', size: 11, color: C.label,
+      // Lane figures in italic, the way soundings are set on a sea chart.
+      font: { face: FACE, size: 11.5, color: C.soft, multi: 'html',
+              ital: { face: FACE, size: 11.5, color: C.soft, mod: 'italic' },
               strokeWidth: 4, strokeColor: C.surface, align: 'horizontal' },
       smooth: { enabled: false, type: 'continuous', roundness: 0.2 },
       selectionWidth: 0,
@@ -357,9 +362,8 @@
       const x = document.createElement('b');
       x.dataset.remove = name;
       x.setAttribute('aria-hidden', 'true');
-      x.textContent = '×';
       chip.append(dot, text, x);
-      chip.title = 'Click to edit its destinations · × to remove it';
+      chip.title = 'Click to edit its destinations · the cross removes it';
       return chip;
     }));
   }
@@ -483,13 +487,14 @@
     nodes.update([...names].map(n => {
       const p = state.ports.get(n);
       const slot = state.sources.indexOf(n);
-      const col = p.indian ? C.india : C.abroad;
+      const fill = p.indian ? C.india : C.surface;
+      const edge = p.indian ? C.india : C.abroad;
       // A source keeps its own ring in the colour its lanes are drawn in, so
       // the two subgraphs can be told apart at the hub as well as on the arrows.
       return { id: n, ...startAt(n), label: n, value: p.teu, title: portTip(p),
-               color: { background: col, border: slot >= 0 ? slotColour(slot) : col,
-                        highlight: { background: col, border: C.edgeHi },
-                        hover: { background: col, border: C.edgeHi } } };
+               color: { background: fill, border: slot >= 0 ? slotColour(slot) : edge,
+                        highlight: { background: fill, border: C.edgeHi },
+                        hover: { background: fill, border: C.edgeHi } } };
     }));
     // Set on every edge, every draw: a lane's twin can join (double-click)
     // or leave (a source removed) without the lane itself changing. Always
@@ -497,7 +502,7 @@
     // null to whatever the global value was at that moment.
     const drawn = new Set(lanes.map(laneId));
     edges.update(lanes.map(l => ({ id: laneId(l), from: l.pol, to: l.pod,
-                                   label: fmt(l.teu), title: laneTip(l),
+                                   label: '<i>' + fmt(l.teu) + '</i>', title: laneTip(l),
                                    labelPosition: drawn.has(l.pod + '→' + l.pol)
                                      ? LABEL_TWO_WAY : LABEL_MID })));
     applyFocus();
@@ -530,7 +535,8 @@
     nodes.update(nodes.getIds().map(id => {
       const dim = f && !near.has(id);
       const ring = id === f || state.sources.includes(id);
-      return { id, opacity: dim ? 0.15 : 1, borderWidth: ring ? 4 : 1.5,
+      const open = !(state.ports.get(id) || {}).indian;
+      return { id, opacity: dim ? 0.15 : 1, borderWidth: ring ? 4 : (open ? RING : 1.5),
                font: { color: dim ? 'rgba(0,0,0,0)' : C.label,
                        size: ring ? 14 : 12, bold: ring } };
     }));
@@ -542,9 +548,10 @@
       const on = !f || e.from === f || e.to === f;
       return { id: e.id,
                width: state.sources.length ? 2.2 : (f && on ? 2.4 : 1.4),
-               color: { color: on ? base : 'rgba(123,132,148,0.12)',
+               color: { color: on ? base : 'rgba(94,108,119,0.12)',
                         highlight: C.edgeHi, hover: C.edgeHi, inherit: false },
-               font: { color: on ? C.label : 'rgba(0,0,0,0)',
+               font: { color: on ? C.soft : 'rgba(0,0,0,0)',
+                       ital: { color: on ? C.soft : 'rgba(0,0,0,0)' },
                        strokeColor: on ? C.surface : 'rgba(0,0,0,0)' } };
     }));
   }
@@ -634,12 +641,13 @@
       picker.querySelectorAll('li input').forEach(b => { b.checked = false; });
       refresh(false);
     });
+    const shut = () => window.Menus ? Menus.close(picker) : (picker.open = false);
     document.addEventListener('click', e => {
-      if (picker.open && !picker.contains(e.target)) picker.open = false;
+      if (picker.open && !picker.contains(e.target)) shut();
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && picker.open) {
-        picker.open = false;
+        shut();
         picker.querySelector('summary').focus();
       }
     });

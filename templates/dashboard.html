@@ -2,7 +2,8 @@
    Data arrives as `data` (and a few helpers) - every field is listed in CONTRACT.md. #}
 {% extends 'base.html' %}
 
-{% block content %}
+{# Which panels belong on the page. Set here, outside the blocks, so the
+   toolbar (in the shell) and the content both read the same flags. #}
 {# ---------------------------------------------------------------------
    Which panels belong on the page, decided once from the Mode filter and
    passed down to every partial. The rule is simply what the measure is
@@ -40,10 +41,10 @@
    clearance modes. Under TRANSPORT it was a table of four codes that the
    filter had already emptied. #}
 {% set show_clearance = clearance_mode %}
-{# Export vs import is a split every mode has, air included. Only the two
-   clearance modes drop it: there the segment codes already carry the
-   direction, so the donut would only repeat the pie sitting beside it. #}
-{% set show_trade = not clearance_mode %}
+{# Export vs import by segment code (segments.TRADE_CODES). Clearance and
+   transport codes are in neither list, so under those modes the donut would
+   always be empty, and it is not shown. #}
+{% set show_trade = not clearance_mode and mode_now != 'TRANSPORT' %}
 {% set show_modechart = mode_now == '' %}
 {# Which carrier picker the filter bar offers. Both feed the same `carrier`
    parameter; the Mode filter just decides which side's names are worth
@@ -100,8 +101,12 @@
    row rather than leaving half of it blank. #}
 {% set small_w = '' if paired else (' full' if bigs == 0 and smalls == 1 else ' half') %}
 {% set side_cards = paired %}
-{% include 'partials/filters.html' %}
 
+{% block toolbar %}
+{% include 'partials/filters.html' %}
+{% endblock %}
+
+{% block content %}
 {% include 'partials/kpis.html' %}
 
 <section class="grid">

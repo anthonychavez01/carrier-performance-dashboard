@@ -1,43 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Carrier Performance{% endblock %} — Acme Logistics</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+{# Fonts ship in static/fonts: the server has no internet, so nothing here
+   may come from a CDN. #}
+<link rel="preload" href="{{ url_for('static', filename='fonts/archivo-latin-wdth-normal.woff2') }}"
+      as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='img/loader.svg') }}" as="image">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 <link rel="icon" type="image/svg+xml"
       href="{{ url_for('static', filename='img/favicon.svg') }}">
 </head>
 <body>
-{# Page shell: head, header bar, footer. Owner: frontend & charts. #}
-
-<header>
-  {# Acme Logistics is a fictional company: this is a demo build. #}
-  <span class="logo">Acme Logistics</span>
-  <span class="vrule" aria-hidden="true"></span>
-  <h1>{% block header_title %}Carrier Performance{% endblock %}</h1>
-  <span class="sub">{% block header_sub %}SUBJOB{% endblock %}</span>
-  <span class="spacer"></span>
-  {% block header_right %}
-  {% if span %}<span class="sub">{{ span.a }} &rarr; {{ span.b }}</span>{% endif %}
-  {% endblock %}
-  {# Who is signed in, and the two things they can do about it. Rendered from
-     current_user, which every page is given (AUTH_API.md section 2) - absent
-     on a public page, so the whole block simply does not appear. #}
-  {% if current_user %}
-  <div class="who">
-    <span class="name" title="{{ current_user.email }}">{{ current_user.name }}</span>
-    {% if current_user.role == 'admin' %}<a href="/admin/users">Admin</a>{% endif %}
-    <a href="/change-password">Password</a>
-    <button type="button" class="link" data-logout>Log out</button>
+{# The loader on a frosted sheet over the page (loader.js): up while
+   this page loads, and again whenever it is being left - a filter applied, a
+   link followed, a refresh, signing in or out. "boot" is the first load; if
+   no script ever runs, CSS takes it down by itself. #}
+<div class="loader on boot" id="loader" role="status" aria-live="polite">
+  <div class="loader-in">
+    <img src="{{ url_for('static', filename='img/loader.svg') }}" alt=""
+         width="150" height="100">
+    <span class="loader-text">Loading</span>
   </div>
-  {% endif %}
+</div>
+{# Page shell: the pale-blue band holding the title bar and, on the
+   dashboard, the filter toolbar. Owner: frontend & charts. #}
+
+<header class="shell">
+  <div class="shell-in">
+    <div class="bar">
+      {# Acme Logistics is a fictional company: this is a demo build. #}
+      <span class="logo">Acme Logistics</span>
+      <span class="vrule" aria-hidden="true"></span>
+      <h1>{% block header_title %}Carrier Performance{% endblock %}</h1>
+      <span class="sub">{% block header_sub %}SUBJOB{% endblock %}</span>
+      <span class="spacer"></span>
+      {% block header_right %}
+      {% if span %}<span class="period" title="First and last job date in the export">
+        {{ span.a|nice_date }} – {{ span.b|nice_date }}</span>{% endif %}
+      {% endblock %}
+      {# Who is signed in, and what they can do about it. current_user is
+         given to every page (AUTH_API.md section 2); absent on a public
+         page, so the block does not appear. #}
+      {% if current_user %}
+      <nav class="who" aria-label="Account">
+        <span class="name" title="{{ current_user.email }}">{{ current_user.name }}</span>
+        {% if current_user.role == 'admin' %}<a href="/admin/users">Admin</a>{% endif %}
+        <a href="/change-password">Password</a>
+        <button type="button" class="link" data-logout>Log out</button>
+      </nav>
+      {% endif %}
+    </div>
+    {% block toolbar %}{% endblock %}
+  </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
 
 {% block content %}{% endblock %}
 
@@ -47,11 +67,13 @@
   straight from the export with no estimation.
   {% endblock %}
 </footer>
-</div>
+</main>
 
 {# Before every page script: network.js fetches /api/lanes through its
    helper, and the header's Log out button is wired by it. #}
+<script src="{{ url_for('static', filename='js/loader.js') }}"></script>
 <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

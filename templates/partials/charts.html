@@ -8,8 +8,8 @@
 
 {% macro mode_card() %}
   <div class="card{{ small_w }}">
-    <h2>Mode<span class="info" tabindex="0" role="note"
-      title="Read from the segment name. The export's own SEA/AIR column says No on every row, so it cannot be used.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Read from the segment name. The export's own SEA/AIR column says No on every row, so it cannot be used. #}
+    <h2>Mode</h2>
     {# Matches the chart beside it so the row lines up; on its own row it
        takes the ordinary height instead of a donut floating in space. #}
     <div class="chartbox{{ ' tall' if paired }}"><canvas id="modeChart"></canvas></div>
@@ -18,8 +18,8 @@
 
 {% macro trade_card() %}
   <div class="card{{ small_w }}">
-    <h2>Number of jobs<span class="info" tabindex="0" role="note"
-      title="Subjobs split by the export's TRADE CODE. Service and warehouse rows carry no direction and are not counted, here or anywhere else on the page.">i</span></h2>
+    {# Subjobs split Export / Import by segment code (segments.TRADE_CODES), the same split as the Trade filter; Export includes cross trade. Clearance and transport jobs are in neither and not counted here, so the total can be below the Subjobs tile. #}
+    <h2>Number of jobs</h2>
     <div class="chartbox{{ ' tall' if paired }}">
       <canvas id="tradeChart" aria-label="Subjobs by trade direction"></canvas></div>
   </div>
@@ -35,8 +35,8 @@
 
 {% if show_teu %}
   <div class="card {{ big_w }}">
-    <h2>Top carriers by TEU<span class="info" tabindex="0" role="note"
-      title="Sea freight only, same TEU rule as the tile. Jobs with no carrier named are left out, and that is about a third of them.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Sea freight only, same TEU rule as the tile. Jobs with no carrier named are left out, and that is about a third of them. #}
+    <h2>Top carriers by TEU</h2>
     <div class="chartbox tall"><canvas id="carrierChart"
          aria-label="Top carriers by TEU, horizontal bars"></canvas></div>
   </div>
@@ -46,8 +46,8 @@
 
 {% if show_air %}
   <div class="card {{ big_w }}">
-    <h2>Top airlines by gross weight<span class="info" tabindex="0" role="note"
-      title="Air freight only, gross weight in kilograms. Air import and export clearance carry no weight and are left out, as are jobs with no airline named.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Air freight only, gross weight in kilograms. Air import and export clearance carry no weight and are left out, as are jobs with no airline named. #}
+    <h2>Top airlines by gross weight</h2>
     <div class="chartbox tall"><canvas id="airChart"
          aria-label="Top airlines by gross weight, horizontal bars"></canvas></div>
   </div>
@@ -65,8 +65,8 @@
      single period; the question here is which direction is growing, and that
      needs the years side by side. #}
   <div class="card full">
-    <h2>Customs clearance by year<span class="info" tabindex="0" role="note"
-      title="Subjobs by segment code and year. Clearance jobs move no cargo of their own, so they count no TEU and no gross weight. {{ data.by_year.years[-1] }} runs only to {{ span.b }}.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Subjobs by segment code and year. Clearance jobs move no cargo of their own, so they count no TEU and no gross weight. {{ data.by_year.years[-1] }} runs only to {{ span.b }}. #}
+    <h2>Customs clearance by year</h2>
     <div class="chartbox"><canvas id="clearanceChart"
          aria-label="Clearance subjobs by type, one group per year"></canvas></div>
   </div>
@@ -75,8 +75,8 @@
      working, and compares a part year against full ones honestly - 2026
      runs to October, so its total is short while its monthly rate is not. #}
   <div class="card half">
-    <h2>Average clearance jobs per month<span class="info" tabindex="0" role="note"
-      title="Each year's clearance subjobs divided by the months of that year the page covers ({{ data.clearance_years.months|join(', ') }}). The last month counts whole even when it is only part way through.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Each year's clearance subjobs divided by the months of that year the page covers ({{ data.clearance_years.months|join(', ') }}). The last month counts whole even when it is only part way through. #}
+    <h2>Average clearance jobs per month</h2>
     <div class="chartbox"><canvas id="clearanceAvgChart"
          aria-label="Average clearance jobs per month by year, import and export"></canvas></div>
   </div>
@@ -85,8 +85,8 @@
      checked - this is the one people reconcile against the export. #}
   {% set ct = data.clearance_years.table %}
   <div class="card half">
-    <h2>Clearance totals<span class="info" tabindex="0" role="note"
-      title="Subjobs by direction and year. Import is AC + IC, export is AEC + SEC - split by segment code, not by the export's TRADE CODE.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Subjobs by direction and year. Import is AC + IC, export is AEC + SEC - split by segment code, not by the export's TRADE CODE. #}
+    <h2>Clearance totals</h2>
     <div class="tablewrap">
     <table class="matrix">
       <thead><tr><th scope="col">Direction</th>
@@ -115,8 +115,8 @@
    is overview material, so it is on the page from the start. #}
 {% if show_sea_dir %}
   <div class="card {{ dir_w }}">
-    <h2>Sea TEU by year &mdash; import, export and total<span class="info" tabindex="0" role="note"
-      title="Every carrier's TEU, blank carrier included, split by segment code: import is FCL, LCL and break bulk inbound, export the same outbound with cross trade counted in. Total is the year's whole TEU, every segment code. {{ data.by_year.years[-1] }} runs only to {{ span.b }}.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Every carrier's TEU, blank carrier included, split by segment code: import is FCL, LCL and break bulk inbound, export the same outbound with cross trade counted in. Total is the year's whole TEU, every segment code. {{ data.by_year.years[-1] }} runs only to {{ span.b }}. #}
+    <h2>Sea TEU by year &mdash; import, export and total</h2>
     <div class="chartbox"><canvas id="seaDirChart"
          aria-label="Sea TEU by year, import, export and total"></canvas></div>
   </div>
@@ -124,8 +124,8 @@
 
 {% if show_air_dir %}
   <div class="card {{ dir_w }}">
-    <h2>Air gross weight by year &mdash; import, export and total<span class="info" tabindex="0" role="note"
-      title="Every airline's gross weight in kilograms, split by segment code: AI inbound, AE and courier outbound with cross trade counted in. Total is the year's whole gross weight, every segment code. {{ data.by_year.years[-1] }} runs only to {{ span.b }}.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: Every airline's gross weight in kilograms, split by segment code: AI inbound, AE and courier outbound with cross trade counted in. Total is the year's whole gross weight, every segment code. {{ data.by_year.years[-1] }} runs only to {{ span.b }}. #}
+    <h2>Air gross weight by year &mdash; import, export and total</h2>
     <div class="chartbox"><canvas id="airDirChart"
          aria-label="Air gross weight by year, import, export and total"></canvas></div>
   </div>
@@ -133,8 +133,8 @@
 
 {% if show_sea_year %}
   <div class="card full">
-    <h2>Sea TEU by year<span class="info" tabindex="0" role="note"
-      title="The top 10 carriers over the years shown, so the same carriers appear in every year. A missing bar means that carrier moved nothing that year. {{ data.by_year.years[-1] }} runs only to {{ span.b }}, so its bars are short against a full year.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: The top 10 carriers over the years shown, so the same carriers appear in every year. A missing bar means that carrier moved nothing that year. {{ data.by_year.years[-1] }} runs only to {{ span.b }}, so its bars are short against a full year. #}
+    <h2>Sea TEU by year</h2>
     <div class="chartbox yearly"><canvas id="seaYearChart" data-asof="{{ span.b }}"
          aria-label="Top carriers by TEU, one bar per year"></canvas></div>
   </div>
@@ -142,8 +142,8 @@
 
 {% if show_air_year %}
   <div class="card full">
-    <h2>Air gross weight by year<span class="info" tabindex="0" role="note"
-      title="The top 10 airlines over the years shown, in kilograms, so the same airlines appear in every year. A missing bar means that airline carried nothing that year. {{ data.by_year.years[-1] }} runs only to {{ span.b }}, so its bars are short against a full year.">i</span></h2>
+    {# Caveat, formerly an (i) note on screen: The top 10 airlines over the years shown, in kilograms, so the same airlines appear in every year. A missing bar means that airline carried nothing that year. {{ data.by_year.years[-1] }} runs only to {{ span.b }}, so its bars are short against a full year. #}
+    <h2>Air gross weight by year</h2>
     <div class="chartbox yearly"><canvas id="airYearChart" data-asof="{{ span.b }}"
          aria-label="Top airlines by gross weight, one bar per year"></canvas></div>
   </div>

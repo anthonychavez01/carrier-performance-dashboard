@@ -32,7 +32,7 @@
   <div class="kpi"><div class="n">{{ '{:,}'.format(k.shipments) }}</div>
     <div class="l">Subjobs</div><div class="d">Excl. service &amp; warehouse</div></div>
   {% if tile_teu %}
-  <div class="kpi"><div class="n">{{ '{:,.0f}'.format(k.teu) }}</div>
+  <div class="kpi sea"><div class="n">{{ '{:,.0f}'.format(k.teu) }}</div>
     <div class="l">TEU</div><div class="d">Containerised volume</div></div>
   {% endif %}
   {% if tile_carriers %}
@@ -48,7 +48,7 @@
   {# Kilograms lead because that is what the export records and what anyone
      reconciling will search for; tonnes follow because a quarter of a
      million kilograms means nothing at a glance. #}
-  <div class="kpi"><div class="n">{{ '{:,.0f}'.format(k.air_kg) }}<span class="u">kg</span></div>
+  <div class="kpi air"><div class="n">{{ '{:,.0f}'.format(k.air_kg) }}<span class="u">kg</span></div>
     <div class="l">Air weight</div>
     <div class="d">{{ '{:,.1f}'.format(k.air_kg / 1000) }} tonnes &middot; gross, air freight</div></div>
   {% endif %}

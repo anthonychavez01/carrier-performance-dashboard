@@ -41,7 +41,7 @@ function drawCompare(C, css, grid, bare) {
         const col = css('--k' + c.slot);
         return { label: c.name, data: C.series[c.name][measure],
                  borderColor: col, backgroundColor: col, borderWidth: 2, cubicInterpolationMode: 'monotone',
-                 pointRadius: 4, pointHoverRadius: 6,
+                 pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12,
                  pointBorderColor: css('--surface'), pointBorderWidth: 2 };
       })
     },
@@ -50,12 +50,15 @@ function drawCompare(C, css, grid, bare) {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: true, position: 'top', align: 'start',
-                  labels: { boxWidth: 10, usePointStyle: true, padding: 16 } },
+                  labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true,
+                            pointStyle: 'circle', padding: 16 } },
         tooltip: { itemSort: (a, b) => b.parsed.y - a.parsed.y,
                    callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(measure)(ctx.parsed.y) } }
       },
-      scales: { x: bare,
-                y: { ...grid, beginAtZero: true, ticks: { callback: v => axisFmt(measure)(v) } } }
+      scales: { x: { ...bare, ticks: { maxRotation: 0, autoSkipPadding: 14 } },
+                y: { ...grid, beginAtZero: true,
+                     ticks: { ...(grid.ticks || {}), maxTicksLimit: 6,
+                              callback: v => axisFmt(measure)(v) } } }
     }
   });
 

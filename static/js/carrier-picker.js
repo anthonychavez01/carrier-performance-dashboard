@@ -31,7 +31,14 @@
     const inputs = [];                     // every checkbox in this group
     pickers.forEach(p => p.querySelectorAll('li input').forEach(b => {
       if (b.checked && !order.includes(b.value)) order.push(b.value);
-      b.removeAttribute('name');           // the holder below submits instead
+      // The holder below submits instead, so no list input may. A checkbox
+      // just loses its name. A radio must keep it - radios are one group,
+      // one choice at a time, only while they share a name - so it is
+      // attached to a form that does not exist instead: still a group, never
+      // submitted. (Dropping the name let several branches look ticked while
+      // only the last one was applied.)
+      if (b.type === 'radio') b.setAttribute('form', 'picker-' + name);
+      else b.removeAttribute('name');
       inputs.push(b);
     }));
 
@@ -44,7 +51,19 @@
         Object.assign(document.createElement('input'),
                       { type: 'hidden', name, value: v })));
       const full = order.length >= MAX;
-      inputs.forEach(b => b.disabled = full && !b.checked);
+      inputs.forEach(b => {
+        b.disabled = full && !b.checked;
+        // A picked carrier shows the colour it will wear on every chart:
+        // its place in the pick order, the same slot the page gives it.
+        const li = b.closest('li'), at = order.indexOf(b.value);
+        if (MAX !== Infinity && at >= 0 && b.checked) {
+          li.classList.add('slot');
+          li.style.setProperty('--slot', 'var(--k' + (at + 1) + ')');
+        } else if (li.classList.contains('slot')) {
+          li.classList.remove('slot');
+          li.style.removeProperty('--slot');
+        }
+      });
       pickers.forEach(p => summarise(p, full));
     }
 
@@ -56,7 +75,8 @@
       // summary takes the label the list shows when there is one.
       const mine = [...box.querySelectorAll('li input')];
       const values = mine.map(b => b.value);
-      const picked = order.filter(v => values.includes(v));
+      // The empty value is the "All" row: no filter, so it is never a pick.
+      const picked = order.filter(v => v && values.includes(v));
       const shown = v => {
         const input = mine.find(b => b.value === v);
         return (input && input.dataset.label) || v;
@@ -64,6 +84,7 @@
       const one = box.dataset.one || name;
       const many = box.dataset.many || one + 's';
       const summary = box.querySelector('summary');
+      box.classList.toggle('set', picked.length > 0);
       if (summary) {
         summary.textContent = !picked.length ? 'All ' + many
                             : picked.length === 1 ? shown(picked[0])
@@ -108,6 +129,7 @@
             const hit = !q || li.textContent.toLowerCase().includes(q);
             li.hidden = !hit;
             shown += hit;
+            mark(li.querySelector('label > span'), hit && q);
           });
           if (empty) empty.hidden = shown > 0;
         });
@@ -118,6 +140,17 @@
         box.addEventListener('toggle', () => {
           if (box.open) setTimeout(() => search.focus(), 0);
         });
+      }
+
+      // The part of a name that matches the search, picked out in the row.
+      function mark(span, q) {
+        if (!span || span.children.length && !span.dataset.text) return;
+        const text = span.dataset.text ||= span.textContent;
+        const at = q ? text.toLowerCase().indexOf(q) : -1;
+        if (at < 0) { span.textContent = text; return; }
+        const m = document.createElement('mark');
+        m.textContent = text.slice(at, at + q.length);
+        span.replaceChildren(text.slice(0, at), m, text.slice(at + q.length));
       }
 
       const clear = box.querySelector('[data-clear]');
@@ -136,12 +169,13 @@
         if (search) search.focus();
       });
 
+      const shut = () => window.Menus ? Menus.close(box) : (box.open = false);
       document.addEventListener('click', e => {
-        if (box.open && !box.contains(e.target)) box.open = false;
+        if (box.open && !box.contains(e.target)) shut();
       });
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && box.open) {
-          box.open = false;
+          shut();
           const s = box.querySelector('summary');
           if (s) s.focus();
         }

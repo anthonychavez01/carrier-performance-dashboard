@@ -90,7 +90,7 @@ Each item is `{label, shipments, ...}`, sorted as stated.
 | `carrier_teu` | `teu` | teu ↓ | 10; named carriers with TEU > 0 only (blank carrier left out). The "Top carriers by TEU" chart and the Top carrier share tile (`carrier_teu[0].teu / kpi.teu`). |
 | `carrier_air` | `kg` | kg ↓ | 10; named carriers (airlines) with `air_kg` > 0 only. `kg` uses the `kpi.air_kg` rule; `shipments` counts only the rows carrying that weight. The air counterpart of `carrier_teu`. |
 | `by_mode` | – | shipments ↓ | 4 |
-| `by_trade` | – | shipments ↓ | 4 |
+| `by_trade` | – | shipments ↓ | 2: `EXPORT` and `IMPORT` by segment code (`segments.TRADE_CODES`, cross trade in Export); clearance and transport left out |
 | `by_pol` | `teu` | teu ↓ | 6 (loading port); ports with TEU > 0 only |
 | `by_pod` | `teu` | teu ↓ | 6 (discharge port); ports with TEU > 0 only |
 

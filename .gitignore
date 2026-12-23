@@ -16,11 +16,15 @@ exports/
 # python
 .venv/
 venv/
+venv-linux/
 __pycache__/
 *.pyc
+
 
 # editors / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+.impeccable/

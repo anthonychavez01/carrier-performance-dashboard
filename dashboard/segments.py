@@ -8,7 +8,7 @@ are built from it.
 
 MODE_CODES = {
     'AIR': ('AE', 'AI', 'AX'),
-    'SEA': ('FE', 'FI', 'LE', 'LI', 'CT', 'SX', 'BB', 'BI'),
+    'SEA': ('FE', 'FI', 'LE', 'LI', 'CT', 'SX', 'LX', 'BB', 'BI'),
     'TRANSPORT': ('TL', 'TI'),
 }
 
@@ -28,9 +28,16 @@ NON_FREIGHT_CODES = ('SER', 'WH')
 DIRECTIONS = {
     'import': ('FI', 'LI', 'BI', 'AI'),
     'export': ('FE', 'LE', 'BB', 'AE', 'CE'),
-    'cross_trade': ('CT', 'SX', 'AX'),
+    'cross_trade': ('CT', 'SX', 'LX', 'AX'),
 }
 CROSS_TRADE_CODES = DIRECTIONS['cross_trade']
+
+# Trade filter choices. Export takes cross trade too; clearance and
+# transport are neither.
+TRADE_CODES = {
+    'EXPORT': ('FE', 'LE', 'AE', 'BB', 'CE', 'SX', 'CT', 'AX', 'LX'),
+    'IMPORT': ('FI', 'LI', 'AI', 'BI'),
+}
 
 
 def mode_of(code):
@@ -44,6 +51,11 @@ def mode_of(code):
 def codes_for_mode(mode):
     """Segment codes a Mode filter value selects; empty for an unknown value."""
     return CLEARANCE_MODES.get(mode) or MODE_CODES.get(mode, ())
+
+
+def codes_for_trade(trade):
+    """Segment codes a Trade filter value selects; empty for an unknown value."""
+    return TRADE_CODES.get(trade, ())
 
 
 def marks(values):

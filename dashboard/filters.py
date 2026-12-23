@@ -8,10 +8,10 @@ The filter bar, read from the query string, and the WHERE clause it builds.
     trade          EXPORT | IMPORT
     mode           AIR | SEA | TRANSPORT | AIR CLEARANCE | SEA CLEARANCE
 
-Every filter is matched on stored columns; mode is matched on segment codes
-(see segments.py). Values are always bound as ? parameters.
+Every filter is matched on stored columns; mode and trade are matched on
+segment codes (see segments.py). Values are always bound as ? parameters.
 """
-from .segments import NON_FREIGHT_CODES, codes_for_mode, marks
+from .segments import NON_FREIGHT_CODES, codes_for_mode, codes_for_trade, marks
 
 MAX_COMPARE = 6
 
@@ -55,7 +55,8 @@ def where_clause(args, only=ALL_FILTERS):
     if 'carrier' in only and (carriers := selected_carriers(args)):
         add(f"carrier IN ({marks(carriers)})", *carriers)
     if 'trade' in only and (v := args.get('trade')):
-        add("trade = ?", v)
+        codes = codes_for_trade(v)
+        add(f"segment_code IN ({marks(codes)})", *codes)
     if 'mode' in only and (v := args.get('mode')):
         codes = codes_for_mode(v)
         add(f"segment_code IN ({marks(codes)})", *codes)
